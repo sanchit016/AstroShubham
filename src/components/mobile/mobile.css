@@ -15,8 +15,8 @@ body:has(.m-root) {
   --m-accent: #ffc98a;
   --m-line: rgba(255, 255, 255, 0.2);
   --m-btn: linear-gradient(90deg, #ffd58c, #ff9c7a);
-  --m-serif: var(--m-font-serif), "Lora", Georgia, serif;
-  --m-sans: var(--m-font-sans), "DM Sans", system-ui, sans-serif;
+  --m-serif: "Lora", Georgia, serif;
+  --m-sans: "DM Sans", system-ui, -apple-system, sans-serif;
 
   position: relative;
   min-height: 100vh;
