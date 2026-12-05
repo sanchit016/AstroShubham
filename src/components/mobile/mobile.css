@@ -1,0 +1,262 @@
+/* Mobile "sunset glass" design language. Every rule is scoped under .m-root so the
+   desktop site's styles are untouched. */
+
+body:has(.m-root) {
+  background: #110d2a;
+}
+
+.m-root {
+  --m-ink: #1e0f26;
+  --m-text: #ffffff;
+  --m-soft: #f6e6f2;
+  --m-muted: #ebd9e6;
+  --m-faint: #dcc6d6;
+  --m-gold: #ffd58c;
+  --m-accent: #ffc98a;
+  --m-line: rgba(255, 255, 255, 0.2);
+  --m-btn: linear-gradient(90deg, #ffd58c, #ff9c7a);
+  --m-serif: var(--m-font-serif), "Lora", Georgia, serif;
+  --m-sans: var(--m-font-sans), "DM Sans", system-ui, sans-serif;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  font-family: var(--m-sans);
+  font-weight: 400;
+  color: var(--m-text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The sky: a long gradient from dusk to night that the page scrolls through. */
+.m-root.m-sky {
+  background: linear-gradient(180deg, #2a1530 0%, #5a2539 8%, #9a3f3f 16%, #b8573f 21%, #8a3350 30%,
+      #5c2558 42%, #3a1d52 55%, #221643 68%, #130e2e 82%, #07061a 100%);
+}
+.m-root.m-dusk {
+  background: linear-gradient(180deg, #7a2f3c 0%, #8a3350 22%, #5c2558 48%, #2e1b4e 74%, #110d2a 100%);
+}
+
+/* Neutralise the desktop site's global element styles inside the mobile pages. */
+.m-root h1, .m-root h2, .m-root h3, .m-root h4 {
+  margin: 0;
+  color: inherit;
+  text-align: inherit;
+  font-family: var(--m-serif);
+  letter-spacing: normal;
+}
+.m-root h2::before, .m-root h2::after { content: none; display: none; }
+.m-root p { color: inherit; font-size: inherit; line-height: inherit; }
+.m-root a { color: inherit; text-decoration: none; }
+.m-root button { font-family: inherit; cursor: pointer; }
+.m-root :focus-visible { outline: 2px solid var(--m-gold); outline-offset: 3px; }
+
+.m-content { position: relative; z-index: 1; }
+.m-wrap { padding: 0 22px; }
+.m-stack { display: flex; flex-direction: column; }
+
+/* Liquid glass */
+.m-glass {
+  background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 14px 34px rgba(30, 8, 45, 0.25);
+}
+.m-glass-strong {
+  background: rgba(46, 16, 52, 0.55);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 -10px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Glows behind the glass */
+.m-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  animation: m-drift 14s ease-in-out infinite alternate;
+}
+.m-sun {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  animation: m-sun 9s ease-in-out infinite;
+}
+.m-star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  pointer-events: none;
+  animation: m-twinkle 3.2s ease-in-out infinite;
+}
+.m-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: #8cf0aa;
+  flex-shrink: 0;
+  animation: m-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes m-sun { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(10px) scale(1.04); } }
+@keyframes m-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes m-drift { from { transform: translateX(-24px); } to { transform: translateX(24px); } }
+@keyframes m-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(140, 240, 170, 0.6); } 50% { box-shadow: 0 0 0 6px rgba(140, 240, 170, 0); } }
+@keyframes m-spin { to { transform: rotate(360deg); } }
+
+/* Type */
+.m-h1 { margin: 0; font-family: var(--m-serif); font-weight: 600; font-size: 42px; line-height: 1.15; }
+.m-h1-sm { margin: 0; font-family: var(--m-serif); font-weight: 600; font-size: 34px; line-height: 1.15; }
+.m-h2 { margin: 0; font-family: var(--m-serif); font-weight: 600; font-size: 30px; line-height: 1.2; }
+.m-accent { color: var(--m-accent); }
+.m-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--m-gold); }
+.m-label { font-size: 13px; font-weight: 600; color: #f1ddeb; }
+.m-muted { color: var(--m-muted); }
+.m-faint { color: var(--m-faint); }
+
+/* Buttons */
+.m-btn {
+  height: 56px;
+  border-radius: 28px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  background: var(--m-btn);
+  color: var(--m-ink) !important;
+  box-shadow: 0 12px 30px rgba(255, 150, 110, 0.3);
+}
+.m-btn:disabled { opacity: 0.5; box-shadow: none; cursor: not-allowed; }
+.m-btn-ghost {
+  height: 56px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+}
+.m-btn-outline {
+  height: 48px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+.m-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fff;
+}
+.m-link-gold { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--m-gold) !important; }
+
+/* Form fields */
+.m-input {
+  width: 100%;
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0 16px;
+  color: #fff;
+  font: 400 16px var(--m-sans);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.m-input::placeholder { color: #c9aec1; }
+.m-input:focus { outline: none; border-color: var(--m-gold); background: rgba(255, 255, 255, 0.12); }
+.m-input[aria-invalid="true"] { border-color: #ff9c9c; }
+textarea.m-input { height: auto; padding: 14px 16px; line-height: 1.55; resize: none; }
+.m-input::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.7; }
+.m-error { font-size: 13px; color: #ffc4c4; }
+
+/* Chips and choice buttons */
+.m-choice {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.m-choice[aria-pressed="true"],
+.m-choice[aria-checked="true"] {
+  border-color: transparent;
+  background: var(--m-btn);
+  color: var(--m-ink);
+}
+
+.m-card { border-radius: 26px; padding: 22px; }
+.m-divider { border-top: 1px solid var(--m-line); }
+
+.m-spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(30, 15, 38, 0.25);
+  border-top-color: var(--m-ink);
+  animation: m-spin 0.8s linear infinite;
+}
+
+.m-scroll-x {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.m-scroll-x::-webkit-scrollbar { display: none; }
+
+/* Sticky book bar */
+.m-sticky {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 50;
+  border-radius: 32px;
+  padding: 10px 10px 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transform: translateY(140%);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.m-sticky[data-show="true"] { transform: translateY(0); }
+
+/* FAQ */
+.m-faq summary { list-style: none; cursor: pointer; }
+.m-faq summary::-webkit-details-marker { display: none; }
+.m-faq[open] .m-faq-plus { transform: rotate(45deg); }
+.m-faq-plus { transition: transform 0.2s; flex-shrink: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .m-orb, .m-sun, .m-star, .m-live { animation: none; }
+  .m-sticky { transition: none; }
+}
+
+/* On wider screens (someone opening a mobile link on a laptop) keep a phone-width column. */
+@media (min-width: 640px) {
+  .m-content { max-width: 480px; margin: 0 auto; }
+}
