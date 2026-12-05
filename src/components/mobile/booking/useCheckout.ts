@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getDiscountedPrice, type CurrencyCode, type PackageDefinition } from "@/lib/pricing";
 import { trackEvent } from "@/lib/analytics";
+import { MOCK_MODE } from "../demo";
 
 // Same booking + payment flow as the desktop BookingWidget, using the same API routes:
 // POST /api/bookings creates a pending booking and a Razorpay (INR) or PayPal (USD/CAD) order,
@@ -74,6 +75,14 @@ export function useCheckout() {
     setSubmitting(true);
     setError("");
     setPaypal(null);
+    if (MOCK_MODE) {
+      // Demo: no booking is created and nothing is charged.
+      await new Promise((r) => setTimeout(r, 1200));
+      bookingIdRef.current = `demo${Date.now().toString(36)}`;
+      setSubmitting(false);
+      args.onPaid({ bookingId: bookingIdRef.current });
+      return;
+    }
     try {
       if (args.currency === "INR" && !payWindow().Razorpay) {
         const ok = await loadScript("https://checkout.razorpay.com/v1/checkout.js");

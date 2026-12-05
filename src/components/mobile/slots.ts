@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { MOCK_MODE, demoSlots } from "./demo";
 
 export interface Slot {
   id: string;
@@ -16,6 +17,10 @@ export function useSlots(packageId: string) {
 
   useEffect(() => {
     let cancelled = false;
+    if (MOCK_MODE) {
+      const t = setTimeout(() => setResult({ key: packageId, slots: demoSlots(packageId), error: "" }), 400);
+      return () => clearTimeout(t);
+    }
     fetch(`/api/slots?packageId=${encodeURIComponent(packageId)}`)
       .then((res) => res.json())
       .then((data: { success: boolean; slots?: Slot[]; error?: string }) => {
