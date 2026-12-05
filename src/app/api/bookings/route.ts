@@ -78,6 +78,15 @@ export async function POST(req: Request) {
       );
     }
 
+    // Phone is required so we can send the session link and reminders on WhatsApp.
+    const phoneDigits = typeof phone === "string" ? phone.replace(/\D/g, "") : "";
+    if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+      return NextResponse.json(
+        { success: false, error: "Please enter a valid phone number with country code." },
+        { status: 400 }
+      );
+    }
+
     if (!isSupportedCurrency(currency)) {
       return NextResponse.json(
         { success: false, error: "Unsupported currency." },

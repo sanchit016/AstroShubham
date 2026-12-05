@@ -276,7 +276,7 @@ export default function BookingWidget() {
       }
       changeStep(3);
     } else if (step === 3) {
-      if (!formData.name || !formData.email || !formData.birthDate || !formData.birthTime || !formData.birthPlace) {
+      if (!formData.name || !formData.email || !formData.phone?.trim() || !formData.birthDate || !formData.birthTime || !formData.birthPlace) {
         alert("Please fill in all mandatory birth details.");
         return;
       }
@@ -881,12 +881,17 @@ export default function BookingWidget() {
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Phone Number</label>
+              <label className="form-label">Phone Number (WhatsApp) *</label>
               <input
                 type="tel"
                 name="phone"
                 value={formData.phone}
                 onChange={handleInputChange}
+                required
+                inputMode="tel"
+                autoComplete="tel"
+                pattern="[+0-9 ()-]{7,20}"
+                title="Enter a valid phone number with country code, e.g. +1 416 555 0123"
                 className="form-input"
                 placeholder="+91 99999 99999"
               />
