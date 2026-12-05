@@ -6,7 +6,7 @@ import { ArrowRight, MessageCircle, Heart, TrendingUp, Home, Plus } from "lucide
 import { getPackage, formatPrice } from "@/lib/pricing";
 import { useCurrency } from "@/lib/useCurrency";
 import { useSlots, useVisitorTimeZone, fmtDayShort, fmtTime } from "./slots";
-import { whatsappLink, CONTACT_EMAIL } from "./contact";
+import { whatsappLink, CONTACT_EMAIL, MOBILE_HOME } from "./contact";
 
 const STAR_PATH = "M12 2 L13.8 10.2 L22 12 L13.8 13.8 L12 22 L10.2 13.8 L2 12 L10.2 10.2 Z";
 
@@ -93,7 +93,7 @@ export default function MobileHome() {
       <div className="m-content">
         {/* Header */}
         <header className="m-glass" style={{ margin: "14px 14px 0", height: 60, borderRadius: 30, padding: "0 8px 0 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--m-serif)", fontSize: 23 }}>
+          <Link href={MOBILE_HOME} style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--m-serif)", fontSize: 23 }}>
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d={STAR_PATH} fill="#FFFFFF" /></svg>
             AstroShubham
           </Link>
@@ -190,7 +190,7 @@ export default function MobileHome() {
           {[
             ["Pick a time", "Slots shown in your own time zone"],
             ["Share birth details", "Date, time and place — kept private"],
-            ["Join on Google Meet", "Link sent by email and WhatsApp"],
+            ["Join on Google Meet", "Your link arrives by email"],
           ].map(([t, d], i) => (
             <div key={t} className="m-glass" style={{ borderRadius: 24, padding: "18px 20px", display: "flex", gap: 16, alignItems: "center" }}>
               <span style={{ fontFamily: "var(--m-serif)", fontSize: 36, fontWeight: 600, color: "#FFD58C", width: 30 }}>{i + 1}</span>

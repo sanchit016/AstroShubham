@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { Calendar as CalendarIcon, Clock, ArrowRight, Check, Sparkles, AlertCircle, Tag } from "lucide-react";
-import { PACKAGES, formatPrice, formatDiscountedPrice, getDiscountedPrice, validateCoupon, type PackageDefinition, type CurrencyCode } from "@/lib/pricing";
+import { PACKAGES, formatPrice, formatDiscountedPrice, getDiscountedPrice, type CouponQuote, type PackageDefinition, type CurrencyCode } from "@/lib/pricing";
 import { useCurrency, setGlobalCurrency } from "@/lib/useCurrency";
 import { trackEvent } from "@/lib/analytics";
 
@@ -76,24 +76,35 @@ export default function BookingWidget() {
 
   // Coupon code states
   const [couponInput, setCouponInput] = useState("");
-  const [appliedCoupon, setAppliedCoupon] = useState<string>("");
+  const [couponQuote, setCouponQuote] = useState<CouponQuote | null>(null);
+  const appliedCoupon = couponQuote?.code ?? "";
   const [couponStatus, setCouponStatus] = useState<{ success?: string; error?: string }>({});
 
-  const handleApplyCoupon = () => {
+  // Codes are checked on the server (/api/coupon) so they aren't visible in the page's code.
+  const handleApplyCoupon = async () => {
     if (!couponInput.trim()) return;
-    const coupon = validateCoupon(couponInput);
-    if (coupon) {
-      setAppliedCoupon(coupon.code);
-      setCouponStatus({ success: `${coupon.description}` });
-      setPaypalOrder(null);
-    } else {
-      setAppliedCoupon("");
-      setCouponStatus({ error: "Invalid promo / coupon code." });
+    try {
+      const res = await fetch("/api/coupon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponInput }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setCouponQuote(data.coupon);
+        setCouponStatus({ success: `${data.coupon.description}` });
+        setPaypalOrder(null);
+      } else {
+        setCouponQuote(null);
+        setCouponStatus({ error: "Invalid promo / coupon code." });
+      }
+    } catch {
+      setCouponStatus({ error: "Couldn't check the code. Please try again." });
     }
   };
 
   const handleRemoveCoupon = () => {
-    setAppliedCoupon("");
+    setCouponQuote(null);
     setCouponInput("");
     setCouponStatus({});
     setPaypalOrder(null);
@@ -293,7 +304,7 @@ export default function BookingWidget() {
       trackEvent("begin_checkout", {
         item_name: selectedPackage.title,
         package_id: selectedPackage.id,
-        value: getDiscountedPrice(selectedPackage, currency, appliedCoupon),
+        value: getDiscountedPrice(selectedPackage, currency, couponQuote),
         currency: currency,
       });
 
@@ -398,7 +409,7 @@ export default function BookingWidget() {
                 transaction_id: response.razorpay_payment_id,
                 item_name: selectedPackage.title,
                 package_id: selectedPackage.id,
-                value: getDiscountedPrice(selectedPackage, currency, appliedCoupon),
+                value: getDiscountedPrice(selectedPackage, currency, couponQuote),
                 currency: currency,
               });
               changeStep(5); // Success step!
@@ -460,7 +471,7 @@ export default function BookingWidget() {
                   transaction_id: paypalOrder.orderId,
                   item_name: selectedPackage.title,
                   package_id: selectedPackage.id,
-                  value: getDiscountedPrice(selectedPackage, currency, appliedCoupon),
+                  value: getDiscountedPrice(selectedPackage, currency, couponQuote),
                   currency: currency,
                 });
                 changeStep(5);
@@ -1122,7 +1133,7 @@ export default function BookingWidget() {
                   </span>
                 )}
                 <span style={{ fontSize: "1.8rem", fontWeight: "bold", color: appliedCoupon ? "var(--gold-primary)" : "var(--text-primary)" }}>
-                  {formatDiscountedPrice(selectedPackage, currency, appliedCoupon)}
+                  {formatDiscountedPrice(selectedPackage, currency, couponQuote)}
                 </span>
               </div>
             </div>
@@ -1256,8 +1267,8 @@ export default function BookingWidget() {
               {submitting
                 ? "Initiating..."
                 : currency === "INR"
-                ? `Confirm & Pay ${formatDiscountedPrice(selectedPackage, currency, appliedCoupon)}`
-                : `Continue to Payment (${formatDiscountedPrice(selectedPackage, currency, appliedCoupon)})`}
+                ? `Confirm & Pay ${formatDiscountedPrice(selectedPackage, currency, couponQuote)}`
+                : `Continue to Payment (${formatDiscountedPrice(selectedPackage, currency, couponQuote)})`}
             </motion.button>
           )}
         </div>

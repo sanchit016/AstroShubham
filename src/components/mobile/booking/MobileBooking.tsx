@@ -10,7 +10,7 @@ import {
   formatPrice,
   formatDiscountedPrice,
   getDiscountedPrice,
-  validateCoupon,
+  type CouponQuote,
   type PackageDefinition,
 } from "@/lib/pricing";
 import { useCurrency, setGlobalCurrency } from "@/lib/useCurrency";
@@ -30,7 +30,7 @@ import {
   dayOfMonth,
   type Slot,
 } from "../slots";
-import { whatsappLink, CONTACT_EMAIL } from "../contact";
+import { whatsappLink, CONTACT_EMAIL, MOBILE_HOME } from "../contact";
 import { useCheckout, type BookingDetails } from "./useCheckout";
 
 const CANADA_TZ = /^America\/(Toronto|Vancouver|Montreal|Edmonton|Winnipeg|Halifax|Regina|St_Johns)$/;
@@ -142,7 +142,8 @@ export default function MobileBooking() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const [couponInput, setCouponInput] = useState("");
-  const [coupon, setCoupon] = useState("");
+  const [quote, setQuote] = useState<CouponQuote | null>(null);
+  const coupon = quote?.code ?? "";
   const [couponMsg, setCouponMsg] = useState<{ ok?: string; err?: string }>({});
   const [bookingId, setBookingId] = useState<string | undefined>();
 
@@ -156,8 +157,8 @@ export default function MobileBooking() {
     requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: "start" }));
   };
   const back = () => {
-    if (step === 0 || (step === 1 && initialPkg)) router.push("/");
-    else if (step === 4) router.push("/");
+    if (step === 0 || (step === 1 && initialPkg)) router.push(MOBILE_HOME);
+    else if (step === 4) router.push(MOBILE_HOME);
     else {
       if (step === 3) resetPaypal();
       go((step - 1) as Step);
@@ -186,7 +187,7 @@ export default function MobileBooking() {
     if (!details.name.trim()) errs.name = "Please enter your name.";
     if (!/^\S+@\S+\.\S+$/.test(details.email.trim())) errs.email = "Please enter a valid email.";
     const digits = (dial + localPhone).replace(/\D/g, "");
-    if (localPhone.replace(/\D/g, "").length < 6 || digits.length > 15) errs.phone = "Please enter your WhatsApp number.";
+    if (localPhone.replace(/\D/g, "").length < 6 || digits.length > 15) errs.phone = "Please enter your phone number.";
     if (!details.birthDate) errs.birthDate = "Please enter your date of birth.";
     if (!timeUnknown && !details.birthTime) errs.birthTime = "Enter a time, or tick “I don't know”.";
     const place = details.birthPlace.trim();
@@ -224,15 +225,25 @@ export default function MobileBooking() {
     }, 350);
   };
 
-  const applyCoupon = () => {
-    const c = validateCoupon(couponInput);
-    if (c) {
-      setCoupon(c.code);
-      setCouponMsg({ ok: c.description });
-      resetPaypal();
-    } else {
-      setCoupon("");
-      setCouponMsg({ err: "That code isn't valid." });
+  const applyCoupon = async () => {
+    if (!couponInput.trim()) return;
+    try {
+      const res = await fetch("/api/coupon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponInput }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setQuote(data.coupon as CouponQuote);
+        setCouponMsg({ ok: data.coupon.description });
+        resetPaypal();
+      } else {
+        setQuote(null);
+        setCouponMsg({ err: data.error || "That code isn't valid." });
+      }
+    } catch {
+      setCouponMsg({ err: "Couldn't check the code. Please try again." });
     }
   };
 
@@ -246,7 +257,7 @@ export default function MobileBooking() {
     trackEvent("begin_checkout", {
       item_name: pkg.title,
       package_id: pkg.id,
-      value: getDiscountedPrice(pkg, currency, coupon),
+      value: getDiscountedPrice(pkg, currency, quote),
       currency,
     });
     go(3);
@@ -259,6 +270,7 @@ export default function MobileBooking() {
       slotId: selectedSlot.id,
       currency,
       coupon,
+      quote,
       details: finalDetails(),
       onPaid: ({ bookingId }) => {
         setBookingId(bookingId);
@@ -451,7 +463,7 @@ export default function MobileBooking() {
               <label htmlFor="b-email" className="m-label" style={{ marginTop: 6 }}>Email <span style={{ color: "#FFD58C" }}>*</span></label>
               <input id="b-email" className="m-input" type="email" inputMode="email" autoComplete="email" value={details.email} aria-invalid={!!fieldErrors.email} onChange={(e) => setDetails({ ...details, email: e.target.value })} placeholder="you@example.com" />
               {err("email")}
-              <label htmlFor="b-phone" className="m-label" style={{ marginTop: 6 }}>WhatsApp number <span style={{ color: "#FFD58C" }}>*</span></label>
+              <label htmlFor="b-phone" className="m-label" style={{ marginTop: 6 }}>Phone (WhatsApp) <span style={{ color: "#FFD58C" }}>*</span></label>
               <div style={{ display: "flex", gap: 8 }}>
                 <select aria-label="Country code" className="m-input" value={dial} onChange={(e) => setDial(e.target.value)} style={{ width: 112, flexShrink: 0, paddingRight: 8 }}>
                   {COUNTRY_CODES.map((c) => (
@@ -460,7 +472,7 @@ export default function MobileBooking() {
                 </select>
                 <input id="b-phone" className="m-input" type="tel" inputMode="tel" autoComplete="tel-national" value={localPhone} aria-invalid={!!fieldErrors.phone} onChange={(e) => setLocalPhone(e.target.value)} placeholder="416 555 0123" style={{ flex: 1, minWidth: 0 }} />
               </div>
-              {err("phone") || <span className="m-faint" style={{ fontSize: 12 }}>We send your Meet link and a reminder here.</span>}
+              {err("phone") || <span className="m-faint" style={{ fontSize: 12 }}>So we can reach you if anything changes. Your Meet link comes by email.</span>}
             </div>
 
             <div className="m-glass m-stack" style={{ borderRadius: 26, padding: 20, gap: 10 }}>
@@ -557,14 +569,14 @@ export default function MobileBooking() {
               ) : (
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, fontSize: 13 }}>
                   <span style={{ color: "#8CF0AA" }}>✓ {couponMsg.ok}</span>
-                  <button type="button" onClick={() => { setCoupon(""); setCouponInput(""); setCouponMsg({}); resetPaypal(); }} style={{ border: 0, background: "transparent", color: "#F1DDEB", fontSize: 13, minHeight: 36 }}>Remove</button>
+                  <button type="button" onClick={() => { setQuote(null); setCouponInput(""); setCouponMsg({}); resetPaypal(); }} style={{ border: 0, background: "transparent", color: "#F1DDEB", fontSize: 13, minHeight: 36 }}>Remove</button>
                 </div>
               )}
               {couponMsg.err && <span className="m-error">{couponMsg.err}</span>}
               <div className="m-divider" style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingTop: 14 }}>
                 <span className="m-muted" style={{ fontSize: 14 }}>Total</span>
                 <span style={{ fontFamily: "var(--m-serif)", fontSize: 32, fontWeight: 600 }}>
-                  {formatDiscountedPrice(pkg, currency, coupon)} <span style={{ fontFamily: "var(--m-sans)", fontSize: 13, color: "#DCC6D6" }}>{currency}</span>
+                  {formatDiscountedPrice(pkg, currency, quote)} <span style={{ fontFamily: "var(--m-sans)", fontSize: 13, color: "#DCC6D6" }}>{currency}</span>
                 </span>
               </div>
             </div>
@@ -574,7 +586,7 @@ export default function MobileBooking() {
               <div role="radiogroup" aria-label="Payment method" className="m-stack" style={{ gap: 10 }}>
                 {[
                   { inr: false, title: "PayPal or card", sub: "Visa, Mastercard, Amex, PayPal balance" },
-                  { inr: true, title: currency === "INR" ? "UPI, cards & net banking" : "Paying from India?", sub: currency === "INR" ? `${formatDiscountedPrice(pkg, "INR", coupon)} via Razorpay` : `Switch to ${formatDiscountedPrice(pkg, "INR", coupon)} · UPI and cards via Razorpay` },
+                  { inr: true, title: currency === "INR" ? "UPI, cards & net banking" : "Paying from India?", sub: currency === "INR" ? `${formatDiscountedPrice(pkg, "INR", quote)} via Razorpay` : `Switch to ${formatDiscountedPrice(pkg, "INR", quote)} · UPI and cards via Razorpay` },
                 ].map((m) => {
                   const on = (currency === "INR") === m.inr;
                   return (
@@ -613,7 +625,7 @@ export default function MobileBooking() {
             {!paypalPending ? (
               <button type="button" className="m-btn" onClick={pay} disabled={submitting}>
                 {submitting ? <span className="m-spinner" aria-label="Processing" /> : <Lock size={16} aria-hidden="true" />}
-                {submitting ? "Processing…" : `Pay ${formatDiscountedPrice(pkg, currency, coupon)}`}
+                {submitting ? "Processing…" : `Pay ${formatDiscountedPrice(pkg, currency, quote)}`}
               </button>
             ) : (
               <div className="m-glass m-stack" style={{ borderRadius: 26, padding: 16, gap: 10 }}>
@@ -684,7 +696,7 @@ export default function MobileBooking() {
               </span>
               <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Reschedule request")}`} className="m-link-gold">Reschedule →</a>
             </div>
-            <Link href="/" className="m-btn-ghost" style={{ height: 48, fontSize: 15, color: "#F1DDEB" }}>Back to home</Link>
+            <Link href={MOBILE_HOME} className="m-btn-ghost" style={{ height: 48, fontSize: 15, color: "#F1DDEB" }}>Back to home</Link>
           </>
         )}
       </div>

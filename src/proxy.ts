@@ -1,7 +1,9 @@
 import { NextResponse, userAgent, type NextRequest } from "next/server";
 
-// Phones get the new mobile design; tablets and desktops keep the current site.
-// A visitor can opt out with the "view full site" link, which sets this cookie.
+// When NEXT_PUBLIC_MOBILE_HOME_AT_ROOT=1, phones get the new mobile home page at "/"
+// (served from /progress); tablets and desktops keep the current site. While it's off,
+// "/" is the current site for everyone and the new design is previewed at /progress.
+const MOBILE_AT_ROOT = process.env.NEXT_PUBLIC_MOBILE_HOME_AT_ROOT === "1";
 const VIEW_COOKIE = "astro_view";
 
 function wantsMobile(request: NextRequest): boolean {
@@ -12,11 +14,10 @@ function wantsMobile(request: NextRequest): boolean {
 }
 
 export function proxy(request: NextRequest) {
-  const { pathname, searchParams } = request.nextUrl;
+  if (!MOBILE_AT_ROOT) return NextResponse.next();
 
-  // ?view=mobile or ?view=desktop switches design (handy for testing on a laptop);
-  // ?view=auto goes back to detecting the device.
-  const view = searchParams.get("view");
+  // ?view=mobile / ?view=desktop switches design; ?view=auto goes back to detection.
+  const view = request.nextUrl.searchParams.get("view");
   if (view === "mobile" || view === "desktop" || view === "auto") {
     const url = request.nextUrl.clone();
     url.searchParams.delete("view");
@@ -26,35 +27,12 @@ export function proxy(request: NextRequest) {
     return res;
   }
 
-  const mobile = wantsMobile(request);
-
-  // Same URL for everyone: phones are served the mobile home page behind "/".
-  if (pathname === "/") {
-    if (!mobile) return NextResponse.next();
-    const url = request.nextUrl.clone();
-    url.pathname = "/m";
-    return NextResponse.rewrite(url);
-  }
-
-  // /m is an internal path; send anyone who lands on it directly back to "/".
-  if (pathname === "/m") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/";
-    return NextResponse.redirect(url);
-  }
-
-  // The mobile booking flow; desktop visitors use the booking widget on the home page.
-  if (pathname === "/book" && !mobile) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/";
-    url.search = "";
-    url.hash = "book";
-    return NextResponse.redirect(url);
-  }
-
-  return NextResponse.next();
+  if (!wantsMobile(request)) return NextResponse.next();
+  const url = request.nextUrl.clone();
+  url.pathname = "/progress";
+  return NextResponse.rewrite(url);
 }
 
 export const config = {
-  matcher: ["/", "/m", "/book"],
+  matcher: ["/"],
 };

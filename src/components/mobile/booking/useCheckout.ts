@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getDiscountedPrice, type CurrencyCode, type PackageDefinition } from "@/lib/pricing";
+import { getDiscountedPrice, type CouponQuote, type CurrencyCode, type PackageDefinition } from "@/lib/pricing";
 import { trackEvent } from "@/lib/analytics";
 import { MOCK_MODE } from "../demo";
 
@@ -25,6 +25,7 @@ interface CheckoutArgs {
   slotId: string;
   currency: CurrencyCode;
   coupon: string;
+  quote: CouponQuote | null;
   details: BookingDetails;
   onPaid: (info: { bookingId?: string }) => void;
 }
@@ -65,7 +66,7 @@ export function useCheckout() {
       transaction_id: transactionId,
       item_name: args.pkg.title,
       package_id: args.pkg.id,
-      value: getDiscountedPrice(args.pkg, args.currency, args.coupon),
+      value: getDiscountedPrice(args.pkg, args.currency, args.quote),
       currency: args.currency,
     });
     args.onPaid({ bookingId: bookingIdRef.current });

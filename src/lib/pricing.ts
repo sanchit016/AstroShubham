@@ -50,99 +50,33 @@ export function isSupportedCurrency(value: unknown): value is CurrencyCode {
   return typeof value === "string" && (SUPPORTED_CURRENCIES as string[]).includes(value);
 }
 
-export interface CouponDefinition {
+// Coupon codes live on the server only (src/lib/coupons.server.ts) so they never ship
+// in the browser bundle. The browser asks /api/coupon and gets back this quote.
+export interface CouponQuote {
   code: string;
-  prices: Record<CurrencyCode, number>;
-  packagePrices?: Record<string, Record<CurrencyCode, number>>;
   description: string;
-}
-
-export const VALID_COUPONS: Record<string, CouponDefinition> = {
-  CHHABRA_ADMIN_9472X: {
-    code: "CHHABRA_ADMIN_9472X",
-    prices: { INR: 1, USD: 0.5, CAD: 0.5 },
-    description: "Internal Verification Access (₹1 / $0.50)",
-  },
-  ASTRO_SECRET_8819P: {
-    code: "ASTRO_SECRET_8819P",
-    prices: { INR: 1, USD: 0.5, CAD: 0.5 },
-    description: "Owner Testing Pass (₹1 / $0.50)",
-  },
-  SHUBHAM1100: {
-    code: "SHUBHAM1100",
-    prices: { INR: 1100, USD: 15, CAD: 20 },
-    packagePrices: {
-      general: { INR: 1100, USD: 15, CAD: 20 },
-      marriage: { INR: 1500, USD: 25, CAD: 35 },
-    },
-    description: "Special Consultation Blessings (General: ₹1,100 / Couple: ₹1,500)",
-  },
-  ASTRO1100: {
-    code: "ASTRO1100",
-    prices: { INR: 1100, USD: 15, CAD: 20 },
-    packagePrices: {
-      general: { INR: 1100, USD: 15, CAD: 20 },
-      marriage: { INR: 1500, USD: 25, CAD: 35 },
-    },
-    description: "Special Consultation Offer (General: ₹1,100 / Couple: ₹1,500)",
-  },
-  SPECIAL1100: {
-    code: "SPECIAL1100",
-    prices: { INR: 1100, USD: 15, CAD: 20 },
-    packagePrices: {
-      general: { INR: 1100, USD: 15, CAD: 20 },
-      marriage: { INR: 1500, USD: 25, CAD: 35 },
-    },
-    description: "Special Consultation Discount (General: ₹1,100 / Couple: ₹1,500)",
-  },
-  VEDIC1100: {
-    code: "VEDIC1100",
-    prices: { INR: 1100, USD: 15, CAD: 20 },
-    packagePrices: {
-      general: { INR: 1100, USD: 15, CAD: 20 },
-      marriage: { INR: 1500, USD: 25, CAD: 35 },
-    },
-    description: "Vedic Wisdom Special (General: ₹1,100 / Couple: ₹1,500)",
-  },
-};
-
-export function validateCoupon(code: string): CouponDefinition | null {
-  if (!code) return null;
-  const normalized = code.trim().toUpperCase();
-  return VALID_COUPONS[normalized] || null;
+  /** Final price per package id and currency. */
+  prices: Record<string, Record<CurrencyCode, number>>;
 }
 
 export function getPrice(pkg: PackageDefinition, currency: CurrencyCode): number {
   return pkg.prices[currency];
 }
 
-export function getDiscountedPrice(pkg: PackageDefinition, currency: CurrencyCode, couponCode?: string): number {
-  if (couponCode) {
-    const coupon = validateCoupon(couponCode);
-    if (coupon) {
-      if (coupon.packagePrices && coupon.packagePrices[pkg.id]) {
-        return coupon.packagePrices[pkg.id][currency];
-      }
-      return coupon.prices[currency];
-    }
-  }
-  return pkg.prices[currency];
+export function getDiscountedPrice(pkg: PackageDefinition, currency: CurrencyCode, quote?: CouponQuote | null): number {
+  return quote?.prices[pkg.id]?.[currency] ?? pkg.prices[currency];
 }
 
 export function getAmountInSubunits(pkg: PackageDefinition, currency: CurrencyCode): number {
   return Math.round(getPrice(pkg, currency) * 100);
 }
 
-export function getDiscountedAmountInSubunits(pkg: PackageDefinition, currency: CurrencyCode, couponCode?: string): number {
-  return Math.round(getDiscountedPrice(pkg, currency, couponCode) * 100);
-}
-
 export function formatPrice(pkg: PackageDefinition, currency: CurrencyCode): string {
   return `${CURRENCY_SYMBOLS[currency]}${getPrice(pkg, currency).toLocaleString(currency === "INR" ? "en-IN" : "en-US")}`;
 }
 
-export function formatDiscountedPrice(pkg: PackageDefinition, currency: CurrencyCode, couponCode?: string): string {
-  const price = getDiscountedPrice(pkg, currency, couponCode);
+export function formatDiscountedPrice(pkg: PackageDefinition, currency: CurrencyCode, quote?: CouponQuote | null): string {
+  const price = getDiscountedPrice(pkg, currency, quote);
   const isFractional = price % 1 !== 0;
   const formattedNumber = isFractional
     ? price.toFixed(2)

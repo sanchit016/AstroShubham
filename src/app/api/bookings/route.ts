@@ -4,7 +4,8 @@ import { razorpay } from "@/lib/razorpay";
 import { paypal } from "@/lib/paypal";
 import { mockDb } from "@/lib/mockDb";
 import { googleCalendar } from "@/lib/googleCalendar";
-import { getPackage, getPrice, getAmountInSubunits, getDiscountedPrice, getDiscountedAmountInSubunits, isSupportedCurrency, type CurrencyCode } from "@/lib/pricing";
+import { getPackage, getPrice, getAmountInSubunits, isSupportedCurrency, type CurrencyCode } from "@/lib/pricing";
+import { getCouponPrice, getCouponAmountInSubunits } from "@/lib/coupons.server";
 
 type CheckoutOrderResult =
   | { ok: true; provider: "razorpay"; orderId: string; razorpayKeyId: string }
@@ -171,8 +172,8 @@ export async function POST(req: Request) {
       }
 
       // 4. Calculate amount (with optional promo/coupon discount)
-      const price = getDiscountedPrice(selectedPackage, currency, couponCode);
-      const amountInSubunits = getDiscountedAmountInSubunits(selectedPackage, currency, couponCode);
+      const price = getCouponPrice(selectedPackage, currency, couponCode);
+      const amountInSubunits = getCouponAmountInSubunits(selectedPackage, currency, couponCode);
 
       // 5. Create the checkout order with the right processor for this currency
       const order = await createCheckoutOrder(
@@ -243,8 +244,8 @@ export async function POST(req: Request) {
       }
 
       const mockUser = mockDb.getOrCreateUser(name, email, phone);
-      const price = getDiscountedPrice(selectedPackage, currency, couponCode);
-      const amountInSubunits = getDiscountedAmountInSubunits(selectedPackage, currency, couponCode);
+      const price = getCouponPrice(selectedPackage, currency, couponCode);
+      const amountInSubunits = getCouponAmountInSubunits(selectedPackage, currency, couponCode);
 
       const order = await createCheckoutOrder(currency, price, amountInSubunits, `rcpt_mock_${Date.now()}`);
       if (!order.ok) {
