@@ -45,6 +45,13 @@ export default function LocationGate() {
   const [query, setQuery] = useState("");
   const [tzChoice, setTzChoice] = useState("");
 
+  // Arriving from the home page's location chip (?where=1): go straight to the question.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("where") !== "1") return;
+    const t = setTimeout(() => window.dispatchEvent(new Event(PLACE_OPEN_EVENT)), 0);
+    return () => clearTimeout(t);
+  }, []);
+
   useEffect(() => {
     const open = () => {
       setReopened(true);
@@ -83,7 +90,11 @@ export default function LocationGate() {
 
   if (!visible) return null;
 
-  const done = () => setReopened(false);
+  const done = () => {
+    setReopened(false);
+    // Came from the home page's location chip: take them back there.
+    if (new URLSearchParams(window.location.search).get("where") === "1" && window.history.length > 1) window.history.back();
+  };
   const pickCity = (c: CityOption) => {
     savePlace(placeFromCity(c));
     done();

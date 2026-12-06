@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function BookLayout({ children }: { children: React.ReactNode }) {
-  return <MobileShell>{children}</MobileShell>;
+  return <MobileShell askLocation>{children}</MobileShell>;
 }

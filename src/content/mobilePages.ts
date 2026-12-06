@@ -204,7 +204,7 @@ export const POLICIES: Record<PolicyContent["slug"], PolicyContent> = {
   privacy: {
     slug: "privacy",
     title: "Privacy Policy",
-    updated: "Last updated: August 2026",
+    updated: "Last updated: December 2026",
     lead: "We treat your birth charts, personal questions, and consultation conversations with 100% strict confidentiality.",
     sections: [
       {
@@ -225,7 +225,7 @@ export const POLICIES: Record<PolicyContent["slug"], PolicyContent> = {
       {
         title: "3. Payment security",
         paragraphs: [
-          "We do not store or process your credit card or financial details on our servers. All transactions are securely tokenized and handled directly by PayPal adhering to international PCI-DSS compliance standards.",
+          "We do not store or process your credit card or financial details on our servers. All transactions are securely tokenized and handled directly by our payment partners — PayPal for US and Canadian dollar payments, and Razorpay for Indian rupee payments — both adhering to international PCI-DSS compliance standards.",
         ],
       },
       {
@@ -237,7 +237,7 @@ export const POLICIES: Record<PolicyContent["slug"], PolicyContent> = {
   terms: {
     slug: "terms",
     title: "Terms and Conditions",
-    updated: "Last updated: August 2026",
+    updated: "Last updated: December 2026",
     notice: {
       title: "Important astrological advisory disclaimer",
       body: "All consultations, natal chart readings, horoscopes, and remedial recommendations offered by AstroShubham (Chhabra Astrology) are provided for spiritual, philosophical, and personal guidance based on traditional Vedic and Lal Kitab principles. Astrological consultations do not constitute and should never substitute for professional legal, medical, psychological, or certified financial advice.",
@@ -258,7 +258,7 @@ export const POLICIES: Record<PolicyContent["slug"], PolicyContent> = {
       {
         title: "3. Payments and billing",
         paragraphs: [
-          "All international consultations are processed securely in US Dollars (USD) or Canadian Dollars (CAD) via PayPal. Payment is required in full at the time of booking to reserve and lock your consultation slot.",
+          "International consultations are processed securely in US Dollars (USD) or Canadian Dollars (CAD) via PayPal. Consultations booked in Indian Rupees (INR) are processed securely via Razorpay (UPI, cards and net banking). Payment is required in full at the time of booking to reserve and lock your consultation slot.",
         ],
       },
       {
@@ -273,7 +273,7 @@ export const POLICIES: Record<PolicyContent["slug"], PolicyContent> = {
   refund: {
     slug: "refund",
     title: "Refund & Cancellation Policy",
-    updated: "Last updated: August 2026",
+    updated: "Last updated: December 2026",
     sections: [
       {
         title: "1. Rescheduling policy",
@@ -284,7 +284,7 @@ export const POLICIES: Record<PolicyContent["slug"], PolicyContent> = {
       {
         title: "2. Cancellations and refunds",
         bullets: [
-          "Cancellations made 24+ hours before the session: Eligible for a 100% full refund via the original payment method (PayPal).",
+          "Cancellations made 24+ hours before the session: Eligible for a 100% full refund via the original payment method (PayPal or Razorpay).",
           "Cancellations made less than 24 hours before the session: Because chart preparation and slot reservation require prior manual work, late cancellations may be subject to a 20% administrative fee or offered a full credit toward rescheduling.",
           "Missed appointments (no-shows): If a client does not attend the scheduled video meeting within 15 minutes of the start time without prior notice, the session is marked as completed and is non-refundable.",
         ],
@@ -298,7 +298,7 @@ export const POLICIES: Record<PolicyContent["slug"], PolicyContent> = {
       {
         title: "4. Refund processing time",
         paragraphs: [
-          "Approved refunds are initiated within 48 business hours via PayPal and typically reflect in your account or card statement within 3 to 7 business days depending on your bank.",
+          "Approved refunds are initiated within 48 business hours through the original payment provider (PayPal or Razorpay) and typically reflect in your account or card statement within 3 to 7 business days depending on your bank.",
         ],
       },
     ],

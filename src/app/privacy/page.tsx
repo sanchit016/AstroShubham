@@ -32,7 +32,7 @@ export default function PrivacyPage() {
 
         <h1 style={{ fontSize: "2.2rem", marginBottom: "1rem", color: "var(--text-primary)" }}>Privacy Policy</h1>
         <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", marginBottom: "2.5rem" }}>
-          Last updated: August 2026
+          Last updated: December 2026
         </p>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "2rem", color: "var(--text-secondary)", lineHeight: "1.7" }}>
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
           <section>
             <h2 style={{ fontSize: "1.3rem", color: "var(--text-primary)", marginBottom: "0.8rem" }}>3. Payment Security</h2>
             <p>
-              We do not store or process your credit card or financial details on our servers. All transactions are securely tokenized and handled directly by PayPal adhering to international PCI-DSS compliance standards.
+              We do not store or process your credit card or financial details on our servers. All transactions are securely tokenized and handled directly by our payment partners — PayPal for US and Canadian dollar payments, and Razorpay for Indian rupee payments — both adhering to international PCI-DSS compliance standards.
             </p>
           </section>
 

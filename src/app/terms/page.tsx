@@ -32,7 +32,7 @@ export default function TermsPage() {
 
         <h1 style={{ fontSize: "2.2rem", marginBottom: "1rem", color: "var(--text-primary)" }}>Terms and Conditions</h1>
         <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", marginBottom: "2.5rem" }}>
-          Last updated: August 2026
+          Last updated: December 2026
         </p>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "2rem", color: "var(--text-secondary)", lineHeight: "1.7" }}>
@@ -75,7 +75,7 @@ export default function TermsPage() {
           <section>
             <h2 style={{ fontSize: "1.3rem", color: "var(--text-primary)", marginBottom: "0.8rem" }}>3. Payments and Billing</h2>
             <p>
-              All international consultations are processed securely in US Dollars (USD) or Canadian Dollars (CAD) via PayPal. Payment is required in full at the time of booking to reserve and lock your consultation slot.
+              International consultations are processed securely in US Dollars (USD) or Canadian Dollars (CAD) via PayPal. Consultations booked in Indian Rupees (INR) are processed securely via Razorpay (UPI, cards and net banking). Payment is required in full at the time of booking to reserve and lock your consultation slot.
             </p>
           </section>
 

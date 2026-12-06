@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, MessageCircle, Heart, TrendingUp, Home, Plus, MapPin } from "lucide-react";
 import { getPackage, formatPrice } from "@/lib/pricing";
 import { useCurrency } from "@/lib/useCurrency";
-import { useSlots, useVisitorTimeZone, fmtDayShort, fmtTime } from "./slots";
+import { useSlots, useVisitorTimeZone, fmtDayShort, fmtTime, tzPlace } from "./slots";
 import { whatsappLink, CONTACT_EMAIL, MOBILE_HOME, mPath } from "./contact";
 import { TOPICS, FAQS, viewFullSite } from "./homeContent";
-import { usePlace, placeLabel, openPlacePicker } from "./place";
+import { usePlace, placeLabel } from "./place";
 import ReviewsStrip from "./ReviewsStrip";
 
 const STAR_PATH = "M12 2 L13.8 10.2 L22 12 L13.8 13.8 L12 22 L10.2 13.8 L2 12 L10.2 10.2 Z";
@@ -70,11 +70,11 @@ export default function MobileHome() {
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d={STAR_PATH} fill="#FFFFFF" /></svg>
             AstroShubham
           </Link>
-          <button type="button" onClick={openPlacePicker} className="m-icon-btn" aria-label={place ? `Showing times for ${placeLabel(place)}. Change` : "Choose your location"} style={{ width: "auto", padding: "0 14px", gap: 6, fontSize: 13, fontWeight: 700 }}>
+          <Link href="/book?where=1" className="m-icon-btn" aria-label={`Showing times for ${place ? placeLabel(place) : tzPlace(tz)}. Change location`} style={{ width: "auto", padding: "0 14px", gap: 6, fontSize: 13, fontWeight: 700 }}>
             <MapPin size={15} aria-hidden="true" />
-            <span style={{ maxWidth: 120, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{place ? placeLabel(place) : "Location"}</span>
-            {place && <span aria-hidden="true">· {currency === "INR" ? "₹" : currency === "CAD" ? "CA$" : "US$"}</span>}
-          </button>
+            <span style={{ maxWidth: 120, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{place ? placeLabel(place) : tzPlace(tz)}</span>
+            <span aria-hidden="true">· {currency === "INR" ? "₹" : currency === "CAD" ? "CA$" : "US$"}</span>
+          </Link>
         </header>
 
         {/* Hero */}

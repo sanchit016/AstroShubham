@@ -7,7 +7,11 @@ import LocationGate from "./LocationGate";
 const FONTS_URL =
   "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Lora:wght@500;600;700&display=swap";
 
-export default function MobileShell({ children }: { children: React.ReactNode }) {
+/**
+ * `askLocation` shows the intro + location question. It is only used on the booking flow
+ * (which search engines don't index), so home and service pages are never covered by it.
+ */
+export default function MobileShell({ children, askLocation = false }: { children: React.ReactNode; askLocation?: boolean }) {
   return (
     <>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,7 +26,7 @@ export default function MobileShell({ children }: { children: React.ReactNode })
         </div>
       )}
       {children}
-      <LocationGate />
+      {askLocation && <LocationGate />}
     </>
   );
 }
