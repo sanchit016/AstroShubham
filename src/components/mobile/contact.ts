@@ -9,3 +9,9 @@ export function whatsappLink(message = "Hi, I have a question about a consultati
 
 /** Where the mobile home page lives: "/progress" while in preview, "/" once it's live for phones. */
 export const MOBILE_HOME = process.env.NEXT_PUBLIC_MOBILE_HOME_AT_ROOT === "1" ? "/" : "/progress";
+
+/** Path of a mobile page: under /progress while in preview, the normal path once live. */
+export function mPath(path: string) {
+  if (MOBILE_HOME === "/") return path;
+  return path === "/" ? "/progress" : `/progress${path}`;
+}

@@ -1,10 +1,23 @@
 import { NextResponse, userAgent, type NextRequest } from "next/server";
 
-// When NEXT_PUBLIC_MOBILE_HOME_AT_ROOT=1, phones get the new mobile home page at "/"
-// (served from /progress); tablets and desktops keep the current site. While it's off,
-// "/" is the current site for everyone and the new design is previewed at /progress.
+// When NEXT_PUBLIC_MOBILE_HOME_AT_ROOT=1, phones get the mobile pages at the normal URLs
+// (served from /progress/...); tablets and desktops keep the current site. While it's off,
+// every visitor gets the current site and the mobile pages are previewed under /progress.
 const MOBILE_AT_ROOT = process.env.NEXT_PUBLIC_MOBILE_HOME_AT_ROOT === "1";
 const VIEW_COOKIE = "astro_view";
+
+// Desktop paths that have a mobile version under /progress.
+const MOBILE_PATHS = new Set([
+  "/",
+  "/services/kundli-matching",
+  "/services/lal-kitab-remedies",
+  "/services/career-astrology",
+  "/privacy",
+  "/terms",
+  "/refund",
+  "/reviews",
+  "/reviews/new",
+]);
 
 function wantsMobile(request: NextRequest): boolean {
   const pref = request.cookies.get(VIEW_COOKIE)?.value;
@@ -15,9 +28,10 @@ function wantsMobile(request: NextRequest): boolean {
 
 export function proxy(request: NextRequest) {
   if (!MOBILE_AT_ROOT) return NextResponse.next();
+  const { pathname, searchParams } = request.nextUrl;
 
   // ?view=mobile / ?view=desktop switches design; ?view=auto goes back to detection.
-  const view = request.nextUrl.searchParams.get("view");
+  const view = searchParams.get("view");
   if (view === "mobile" || view === "desktop" || view === "auto") {
     const url = request.nextUrl.clone();
     url.searchParams.delete("view");
@@ -27,12 +41,12 @@ export function proxy(request: NextRequest) {
     return res;
   }
 
-  if (!wantsMobile(request)) return NextResponse.next();
+  if (!MOBILE_PATHS.has(pathname) || !wantsMobile(request)) return NextResponse.next();
   const url = request.nextUrl.clone();
-  url.pathname = "/progress";
+  url.pathname = pathname === "/" ? "/progress" : `/progress${pathname}`;
   return NextResponse.rewrite(url);
 }
 
 export const config = {
-  matcher: ["/"],
+  matcher: ["/", "/services/:path*", "/privacy", "/terms", "/refund", "/reviews/:path*"],
 };

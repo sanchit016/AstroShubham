@@ -1,5 +1,6 @@
 import "./mobile.css";
 import { MOCK_MODE } from "./demo";
+import LocationGate from "./LocationGate";
 
 // Mobile fonts are loaded straight from Google Fonts rather than next/font: a second set of
 // next/font fonts alongside the root layout's broke the Turbopack production build.
@@ -21,6 +22,7 @@ export default function MobileShell({ children }: { children: React.ReactNode })
         </div>
       )}
       {children}
+      <LocationGate />
     </>
   );
 }

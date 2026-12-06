@@ -13,7 +13,9 @@ import {
   type CouponQuote,
   type PackageDefinition,
 } from "@/lib/pricing";
-import { useCurrency, setGlobalCurrency } from "@/lib/useCurrency";
+import { useCurrency } from "@/lib/useCurrency";
+import type { CurrencyCode } from "@/lib/pricing";
+import { openPlacePicker } from "../place";
 import { trackEvent } from "@/lib/analytics";
 import {
   useSlots,
@@ -30,7 +32,7 @@ import {
   dayOfMonth,
   type Slot,
 } from "../slots";
-import { whatsappLink, CONTACT_EMAIL, MOBILE_HOME } from "../contact";
+import { whatsappLink, CONTACT_EMAIL, MOBILE_HOME, mPath } from "../contact";
 import { useCheckout, type BookingDetails } from "./useCheckout";
 
 const CANADA_TZ = /^America\/(Toronto|Vancouver|Montreal|Edmonton|Winnipeg|Halifax|Regina|St_Johns)$/;
@@ -111,7 +113,10 @@ function ErrorNote({ children }: { children: React.ReactNode }) {
 export default function MobileBooking() {
   const router = useRouter();
   const params = useSearchParams();
-  const currency = useCurrency();
+  const placeCurrency = useCurrency();
+  // Switching payment method on the last step changes the currency for this booking only.
+  const [payCurrency, setPayCurrency] = useState<CurrencyCode | null>(null);
+  const currency = payCurrency ?? placeCurrency;
   const tz = useVisitorTimeZone();
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -395,7 +400,7 @@ export default function MobileBooking() {
                 <div className="m-glass m-stack" style={{ borderRadius: 28, padding: 18, gap: 10 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                     <span style={{ fontSize: 16, fontWeight: 800 }}>Available times</span>
-                    <span style={{ padding: "6px 10px", borderRadius: 12, background: "rgba(255,255,255,.18)", fontSize: 12, fontWeight: 700 }}>Your time · {tzPlace(tz)}</span>
+                    <button type="button" onClick={openPlacePicker} aria-label={`Times shown for ${tzPlace(tz)}. Change`} style={{ minHeight: 36, padding: "6px 10px", border: 0, borderRadius: 12, background: "rgba(255,255,255,.18)", color: "#fff", fontSize: 12, fontWeight: 700 }}>Your time · {tzPlace(tz)} · Change</button>
                   </div>
                   <div role="radiogroup" aria-label="Time" className="m-stack" style={{ gap: 10 }}>
                     {daySlots.map((s) => {
@@ -598,7 +603,7 @@ export default function MobileBooking() {
                       onClick={() => {
                         if (on) return;
                         resetPaypal();
-                        setGlobalCurrency(m.inr ? "INR" : CANADA_TZ.test(tz) ? "CAD" : "USD");
+                        setPayCurrency(m.inr ? "INR" : placeCurrency !== "INR" ? placeCurrency : CANADA_TZ.test(tz) ? "CAD" : "USD");
                       }}
                       style={{ minHeight: 62, padding: "10px 16px", borderRadius: 18, display: "flex", alignItems: "center", gap: 12, textAlign: "left", color: "#fff", ...(on ? { border: "1px solid rgba(255,213,140,.8)", background: "rgba(255,213,140,.12)" } : { border: "1px solid rgba(255,255,255,.3)", background: "transparent" }) }}
                     >
@@ -634,8 +639,8 @@ export default function MobileBooking() {
               </div>
             )}
             <p style={{ margin: "-6px 0 0", padding: "0 12px", textAlign: "center", fontSize: 12, lineHeight: 1.6, color: "#DCC6D6" }}>
-              By paying you agree to the <Link href="/terms" style={{ textDecoration: "underline" }}>terms</Link> and{" "}
-              <Link href="/refund" style={{ textDecoration: "underline" }}>refund policy</Link>.
+              By paying you agree to the <Link href={mPath("/terms")} style={{ textDecoration: "underline" }}>terms</Link> and{" "}
+              <Link href={mPath("/refund")} style={{ textDecoration: "underline" }}>refund policy</Link>.
             </p>
           </>
         )}

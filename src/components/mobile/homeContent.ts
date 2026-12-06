@@ -1,6 +1,6 @@
 import { CONTACT_EMAIL } from "./contact";
 
-// Copy shared by the mobile home page variants (/progress and /progress_2).
+// Copy used on the mobile home page.
 
 export const TOPICS = [
   { title: "Marriage & kundli matching", pkg: "marriage", topic: "Marriage & kundli matching", icon: "rings" },

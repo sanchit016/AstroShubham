@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { MOCK_MODE, demoSlots } from "./demo";
+import { usePlace } from "./place";
 
 export interface Slot {
   id: string;
@@ -56,9 +57,11 @@ const browserTz = () => {
   }
 };
 
-/** The visitor's time zone (server render assumes Toronto, the most common audience). */
+/** The visitor's time zone: the place they chose, else the phone's own setting. */
 export function useVisitorTimeZone(): string {
-  return useSyncExternalStore(noopSubscribe, browserTz, () => "America/Toronto");
+  const place = usePlace();
+  const device = useSyncExternalStore(noopSubscribe, browserTz, () => "America/Toronto");
+  return place?.tz || device;
 }
 
 export const INDIA_TZ = "Asia/Kolkata";

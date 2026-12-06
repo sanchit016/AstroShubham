@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, MessageCircle, Heart, TrendingUp, Home, Plus } from "lucide-react";
+import { ArrowRight, MessageCircle, Heart, TrendingUp, Home, Plus, MapPin } from "lucide-react";
 import { getPackage, formatPrice } from "@/lib/pricing";
 import { useCurrency } from "@/lib/useCurrency";
 import { useSlots, useVisitorTimeZone, fmtDayShort, fmtTime } from "./slots";
-import { whatsappLink, CONTACT_EMAIL, MOBILE_HOME } from "./contact";
+import { whatsappLink, CONTACT_EMAIL, MOBILE_HOME, mPath } from "./contact";
 import { TOPICS, FAQS, viewFullSite } from "./homeContent";
+import { usePlace, placeLabel, openPlacePicker } from "./place";
+import ReviewsStrip from "./ReviewsStrip";
 
 const STAR_PATH = "M12 2 L13.8 10.2 L22 12 L13.8 13.8 L12 22 L10.2 13.8 L2 12 L10.2 10.2 Z";
 
@@ -28,6 +30,7 @@ function TopicIcon({ kind }: { kind: string }) {
 export default function MobileHome() {
   const currency = useCurrency();
   const tz = useVisitorTimeZone();
+  const place = usePlace();
   const { slots } = useSlots("general");
   const next = slots[0];
   const general = getPackage("general");
@@ -50,7 +53,7 @@ export default function MobileHome() {
   return (
     <div className="m-root m-sky">
       {/* Sky decorations */}
-      <div className="m-sun" aria-hidden="true" style={{ top: 150, right: -70, width: 280, height: 280, opacity: 0.85, background: "radial-gradient(circle at 40% 40%, #FFE2A8 0%, #FFB45E 36%, #E8713F 64%, rgba(200,80,50,0) 72%)" }} />
+      <div className="m-sun" aria-hidden="true" style={{ top: 70, right: -120, width: 240, height: 240, opacity: 0.6, background: "radial-gradient(circle at 40% 40%, #FFE2A8 0%, #FFB45E 36%, #E8713F 64%, rgba(200,80,50,0) 72%)" }} />
       <div className="m-orb" aria-hidden="true" style={{ top: 980, left: -60, width: 240, height: 240, background: "#FFB36B", filter: "blur(50px)", opacity: 0.35 }} />
       <div className="m-orb" aria-hidden="true" style={{ top: 1600, right: -80, width: 260, height: 260, background: "#FF5FA2", filter: "blur(60px)", opacity: 0.3 }} />
       <div className="m-orb" aria-hidden="true" style={{ top: 2300, left: -40, width: 220, height: 220, background: "#8F6BFF", filter: "blur(60px)", opacity: 0.35 }} />
@@ -63,13 +66,15 @@ export default function MobileHome() {
       <div className="m-content">
         {/* Header */}
         <header className="m-glass" style={{ margin: "14px 14px 0", height: 60, borderRadius: 30, padding: "0 8px 0 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <Link href={MOBILE_HOME} style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--m-serif)", fontSize: 23 }}>
+          <Link href={MOBILE_HOME} style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--m-serif)", fontSize: 21, flexShrink: 0 }}>
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d={STAR_PATH} fill="#FFFFFF" /></svg>
             AstroShubham
           </Link>
-          <Link href="/book" className="m-icon-btn" style={{ width: "auto", padding: "0 16px", fontSize: 14, fontWeight: 700 }}>
-            Book
-          </Link>
+          <button type="button" onClick={openPlacePicker} className="m-icon-btn" aria-label={place ? `Showing times for ${placeLabel(place)}. Change` : "Choose your location"} style={{ width: "auto", padding: "0 14px", gap: 6, fontSize: 13, fontWeight: 700 }}>
+            <MapPin size={15} aria-hidden="true" />
+            <span style={{ maxWidth: 120, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{place ? placeLabel(place) : "Location"}</span>
+            {place && <span aria-hidden="true">· {currency === "INR" ? "₹" : currency === "CAD" ? "CA$" : "US$"}</span>}
+          </button>
         </header>
 
         {/* Hero */}
@@ -154,6 +159,8 @@ export default function MobileHome() {
           <p className="m-faint" style={{ margin: 0, fontSize: 13 }}>Prices are shown in your currency.</p>
         </section>
 
+        <ReviewsStrip />
+
         {/* How it works */}
         <section className="m-wrap m-stack" style={{ padding: "48px 22px 40px", gap: 14 }} aria-labelledby="how-h">
           <h2 id="how-h" className="m-h2" style={{ marginBottom: 4 }}>Three <span className="m-accent">simple</span> steps</h2>
@@ -186,9 +193,9 @@ export default function MobileHome() {
               ))}
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 16, fontSize: 14, fontWeight: 600 }}>
-              <Link href="/services/kundli-matching" className="m-link-gold">Kundli matching →</Link>
-              <Link href="/services/lal-kitab-remedies" className="m-link-gold">Lal Kitab remedies →</Link>
-              <Link href="/services/career-astrology" className="m-link-gold">Career astrology →</Link>
+              <Link href={mPath("/services/kundli-matching")} className="m-link-gold">Kundli matching →</Link>
+              <Link href={mPath("/services/lal-kitab-remedies")} className="m-link-gold">Lal Kitab remedies →</Link>
+              <Link href={mPath("/services/career-astrology")} className="m-link-gold">Career astrology →</Link>
             </div>
           </div>
         </section>
@@ -222,15 +229,17 @@ export default function MobileHome() {
               Message on WhatsApp
             </a>
           )}
+          <Link href={mPath("/reviews/new")} className="m-link-gold">Had a session? Leave a review →</Link>
         </section>
 
         <footer className="m-stack" style={{ padding: "24px 22px calc(110px + env(safe-area-inset-bottom))", gap: 10, borderTop: "1px solid rgba(255,255,255,.12)", color: "#CFC6E6", fontSize: 14 }}>
           <span style={{ fontFamily: "var(--m-serif)", fontSize: 24, color: "#fff" }}>AstroShubham</span>
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           <span style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
-            <Link href="/refund">Refunds</Link>
+            <Link href={mPath("/privacy")}>Privacy</Link>
+            <Link href={mPath("/terms")}>Terms</Link>
+            <Link href={mPath("/refund")}>Refunds</Link>
+            <Link href={mPath("/reviews")}>Reviews</Link>
           </span>
           <button type="button" onClick={viewFullSite} style={{ alignSelf: "flex-start", minHeight: 44, padding: 0, border: 0, background: "transparent", color: "#CFC6E6", fontSize: 14, textDecoration: "underline" }}>
             View full site
