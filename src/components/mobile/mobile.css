@@ -260,3 +260,59 @@ textarea.m-input { height: auto; padding: 14px 16px; line-height: 1.55; resize: 
 @media (min-width: 640px) {
   .m-content { max-width: 480px; margin: 0 auto; }
 }
+
+/* ---------- Minimal black glass variant (/progress_2) ---------- */
+.m-root.m-black {
+  --m-text: #f2f2f2;
+  --m-soft: #d8d8d8;
+  --m-muted: #a8a8a8;
+  --m-faint: #8c8c8c;
+  --m-gold: #e8c48a;
+  --m-accent: #e8c48a;
+  --m-line: rgba(255, 255, 255, 0.08);
+  --m-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  background: #050505;
+  color: #f2f2f2;
+}
+.m-black .m-h1, .m-black .m-h2, .m-black .m-h1-sm { font-weight: 500; letter-spacing: -0.01em; }
+.m-gb {
+  background: rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.m-gb-strong {
+  background: rgba(18, 18, 18, 0.6);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 -10px 40px rgba(0, 0, 0, 0.7);
+}
+.m-btn-light {
+  height: 56px;
+  border-radius: 28px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #f2f2f2;
+  color: #050505 !important;
+  font-size: 16px;
+  font-weight: 600;
+}
+.m-btn-line {
+  height: 52px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #f2f2f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+.m-row-line { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.m-black .m-live { background: #78dc96; }
