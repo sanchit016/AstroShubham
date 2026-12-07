@@ -10,6 +10,7 @@ import {
   placeFromCity,
   placeFromTz,
   CITIES,
+  searchCities,
   PLACE_OPEN_EVENT,
   placeLabel,
   type CityOption,
@@ -82,11 +83,36 @@ export default function LocationGate() {
   }, [visible]);
 
   const timeZones = useMemo(() => (stage === "tz" ? allTimeZones() : []), [stage]);
-  const matches = useMemo(() => {
+  const local = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return CITIES.slice(0, 12);
     return CITIES.filter((c) => `${c.city} ${c.countryName}`.toLowerCase().includes(q));
   }, [query]);
+
+  // Look the city up worldwide as well, shortly after typing stops.
+  const [remote, setRemote] = useState<{ q: string; cities: CityOption[] }>({ q: "", cities: [] });
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) return;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => {
+      searchCities(q, ctrl.signal)
+        .then((cities) => setRemote({ q, cities }))
+        .catch(() => {});
+    }, 250);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [query]);
+  const searching = query.trim().length >= 2 && remote.q !== query.trim();
+
+  const matches = useMemo(() => {
+    if (!query.trim() || remote.q !== query.trim()) return local;
+    const seen = new Set(local.map((c) => `${c.city.toLowerCase()}|${c.country}`));
+    const extra = remote.cities.filter((c) => !seen.has(`${c.city.toLowerCase()}|${c.country}`));
+    return [...local, ...extra].slice(0, 10);
+  }, [local, remote, query]);
 
   if (!visible) return null;
 
@@ -252,7 +278,11 @@ export default function LocationGate() {
                   <ArrowRight size={16} color="#F1DDEB" aria-hidden="true" />
                 </button>
               ))}
-              {matches.length === 0 && <p style={{ margin: 0, padding: "14px", fontSize: 14, color: "#EBD9E6" }}>No match. Choose your time zone below instead.</p>}
+              {matches.length === 0 && (
+                <p style={{ margin: 0, padding: "14px", fontSize: 14, color: "#EBD9E6" }}>
+                  {searching ? "Searching…" : "No match. Choose your time zone below instead."}
+                </p>
+              )}
             </div>
             <button type="button" onClick={() => setStage("tz")} className="m-link-gold" style={{ alignSelf: "center", border: 0, background: "transparent" }}>
               City not listed? Choose your time zone →

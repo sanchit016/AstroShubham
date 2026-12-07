@@ -39,6 +39,26 @@ export interface CityOption {
   tz: string;
 }
 
+/** Any city worldwide, from Open-Meteo's free place search (no key; it returns each place's time zone). */
+export async function searchCities(query: string, signal?: AbortSignal): Promise<CityOption[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=en&format=json`;
+  const res = await fetch(url, { signal });
+  if (!res.ok) return [];
+  const data = (await res.json()) as {
+    results?: { name: string; admin1?: string; country?: string; country_code?: string; timezone?: string }[];
+  };
+  return (data.results || [])
+    .filter((r) => r.timezone && r.country_code)
+    .map((r) => ({
+      city: r.name,
+      country: r.country_code!.toUpperCase(),
+      countryName: [r.admin1, r.country].filter(Boolean).join(", "),
+      tz: r.timezone!,
+    }));
+}
+
 // Cities most of our clients join from. Anything else: location access or picking a time zone.
 export const CITIES: CityOption[] = [
   { city: "Toronto", country: "CA", countryName: "Canada", tz: "America/Toronto" },
