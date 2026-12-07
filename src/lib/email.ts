@@ -33,7 +33,9 @@ export async function sendBookingConfirmation(booking: EmailPayload) {
   const endICS = formatToICSDate(booking.timeSlot.endTime);
   const stampICS = formatToICSDate(new Date());
 
-  const meetLink = booking.googleMeetLink || "https://meet.google.com/mock-room";
+  // Never send a made-up link: if Calendar didn't return a Meet link, say it will follow.
+  const meetLink = booking.googleMeetLink || "";
+  const meetLinkText = meetLink || "Will be sent to you on WhatsApp before your session";
 
   // Build the iCalendar event attachment
   const icsContent = [
@@ -47,7 +49,7 @@ export async function sendBookingConfirmation(booking: EmailPayload) {
     `DTSTART:${startICS}`,
     `DTEND:${endICS}`,
     `SUMMARY:Astrology Session - ${booking.packageName}`,
-    `DESCRIPTION:Vedic & Lal Kitab Astrology consultation with Shubham Chhabra.\\n\\nConsultation: ${booking.packageName}\\nClient Name: ${booking.user.name}\\nBirth Date: ${booking.birthDate.toDateString()}\\nBirth Time: ${booking.birthTime}\\nBirth Place: ${booking.birthPlace}\\nNotes: ${booking.notes || "None"}\\n\\nMeeting Link: ${meetLink}`,
+    `DESCRIPTION:Vedic & Lal Kitab Astrology consultation with Shubham Chhabra.\\n\\nConsultation: ${booking.packageName}\\nClient Name: ${booking.user.name}\\nBirth Date: ${booking.birthDate.toDateString()}\\nBirth Time: ${booking.birthTime}\\nBirth Place: ${booking.birthPlace}\\nNotes: ${booking.notes || "None"}\\n\\nMeeting Link: ${meetLinkText}`,
     "LOCATION:Google Meet / Online Video",
     "STATUS:CONFIRMED",
     "SEQUENCE:0",
@@ -84,7 +86,7 @@ export async function sendBookingConfirmation(booking: EmailPayload) {
           </tr>
           <tr>
             <td style="padding: 4px 0;"><strong>Meeting Link:</strong></td>
-            <td><a href="${meetLink}" style="color: #00f5ff; text-decoration: none;">Join Google Meet</a></td>
+            <td>${meetLink ? `<a href="${meetLink}" style="color: #00f5ff; text-decoration: none;">Join Google Meet</a>` : meetLinkText}</td>
           </tr>
         </table>
       </div>
@@ -137,7 +139,7 @@ export async function sendBookingConfirmation(booking: EmailPayload) {
     console.warn("SMTP / Google OAuth2 email settings are missing. Email confirmation output (Mock mode):");
     console.log(`To: ${booking.user.email}`);
     console.log(`Subject: AstroShubham Session Confirmed - ${booking.packageName}`);
-    console.log(`Meeting Link: ${meetLink}`);
+    console.log(`Meeting Link: ${meetLinkText}`);
     console.log("ICS Attachment generated successfully.");
     return;
   }

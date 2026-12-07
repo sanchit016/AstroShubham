@@ -222,7 +222,7 @@ export const googleCalendar = {
 
     return {
       eventId: createdEvent.id,
-      meetLink: meetLink || "https://meet.google.com/mock-meet-room",
+      meetLink,
     };
   }
 };

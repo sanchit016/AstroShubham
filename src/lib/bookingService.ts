@@ -86,7 +86,7 @@ export async function finalizeBooking(
   const amountPaid = updatedBooking?.amountPaid ?? fallbackDetails?.amountPaid ?? 0;
   const packageId = fallbackDetails?.packageId || getPackageIdByPrice(amountPaid, currency);
 
-  let meetLink = "https://meet.google.com/mock-meet-room";
+  let meetLink = "";
 
   // If Google Calendar is configured, book the slot on Google Calendar in real-time
   if (googleCalendar.isConfigured() && timeSlotId) {
@@ -150,7 +150,7 @@ export async function finalizeMockBooking(orderId: string, paymentId: string) {
   const mockBooking = mockDb.finalizeBooking(orderId, paymentId);
   if (!mockBooking) return null;
 
-  let meetLink = "https://meet.google.com/mock-meet-room";
+  let meetLink = "";
 
   if (googleCalendar.isConfigured()) {
     try {
