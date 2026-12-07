@@ -15,6 +15,12 @@ interface CouponDefinition {
 }
 
 const VALID_COUPONS: Record<string, CouponDefinition> = {
+  // Owner testing: any session for exactly ₹1 / US$1 / CA$1. Keep this code private.
+  ASTROTEST6CVH8: {
+    code: "ASTROTEST6CVH8",
+    prices: { INR: 1, USD: 1, CAD: 1 },
+    description: "Testing price (₹1 / $1 / CA$1)",
+  },
   CHHABRA_ADMIN_9472X: {
     code: "CHHABRA_ADMIN_9472X",
     prices: { INR: 1, USD: 0.5, CAD: 0.5 },
