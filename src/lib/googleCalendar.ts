@@ -48,6 +48,17 @@ async function getAccessToken(): Promise<string> {
   return data.access_token;
 }
 
+// Who else gets every session invite. OWNER_NOTIFY_EMAILS (comma-separated) overrides it.
+const OWNER_NOTIFY_EMAILS = (process.env.OWNER_NOTIFY_EMAILS || "chhabrashubham58@gmail.com")
+  .split(",")
+  .map((e) => e.trim().toLowerCase())
+  .filter(Boolean);
+
+function sessionGuests(clientEmail: string): { email: string }[] {
+  const emails = [clientEmail.trim().toLowerCase(), ...OWNER_NOTIFY_EMAILS].filter(Boolean);
+  return Array.from(new Set(emails)).map((email) => ({ email }));
+}
+
 export const googleCalendar = {
   // Check if credentials are fully configured in the environment
   isConfigured: () => {
@@ -193,7 +204,11 @@ export const googleCalendar = {
           description,
           start: { dateTime: startTime.toISOString() },
           end: { dateTime: endTime.toISOString() },
-          attendees: [{ email: details.email }],
+          // The client, plus Shubham so he gets the same invite. Guests can't see each other's
+          // emails, so clients never see his personal address.
+          attendees: sessionGuests(details.email),
+          guestsCanSeeOtherGuests: false,
+          guestsCanInviteOthers: false,
           conferenceData: {
             createRequest: {
               requestId: `meet_request_${Date.now()}`,
