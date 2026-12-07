@@ -5,7 +5,7 @@ import { paypal } from "@/lib/paypal";
 import { mockDb } from "@/lib/mockDb";
 import { googleCalendar } from "@/lib/googleCalendar";
 import { getPackage, getPrice, getAmountInSubunits, isSupportedCurrency, type CurrencyCode } from "@/lib/pricing";
-import { getCouponPrice, getCouponAmountInSubunits } from "@/lib/coupons.server";
+import { getCouponPrice, getCouponAmountInSubunits, appliedCouponCode } from "@/lib/coupons.server";
 
 // Fake orders are only allowed in the local demo (npm run dev:mock), never on the live site.
 const MOCK_PAYMENTS = process.env.NEXT_PUBLIC_MOCK_MODE === "1";
@@ -188,8 +188,9 @@ export async function POST(req: Request) {
       }
 
       // 4. Calculate amount (with optional promo/coupon discount)
-      const price = getCouponPrice(selectedPackage, currency, couponCode);
-      const amountInSubunits = getCouponAmountInSubunits(selectedPackage, currency, couponCode);
+      const price = await getCouponPrice(selectedPackage, currency, couponCode);
+      const amountInSubunits = await getCouponAmountInSubunits(selectedPackage, currency, couponCode);
+      const usedCoupon = await appliedCouponCode(selectedPackage, currency, couponCode);
 
       // 5. Create the checkout order with the right processor for this currency
       const order = await createCheckoutOrder(
@@ -222,6 +223,7 @@ export async function POST(req: Request) {
           paymentStatus: "PENDING",
           amountPaid: price,
           currency,
+          couponCode: usedCoupon,
         },
       });
 
@@ -260,8 +262,8 @@ export async function POST(req: Request) {
       }
 
       const mockUser = mockDb.getOrCreateUser(name, email, phone);
-      const price = getCouponPrice(selectedPackage, currency, couponCode);
-      const amountInSubunits = getCouponAmountInSubunits(selectedPackage, currency, couponCode);
+      const price = await getCouponPrice(selectedPackage, currency, couponCode);
+      const amountInSubunits = await getCouponAmountInSubunits(selectedPackage, currency, couponCode);
 
       const order = await createCheckoutOrder(currency, price, amountInSubunits, `rcpt_mock_${Date.now()}`);
       if (!order.ok) {

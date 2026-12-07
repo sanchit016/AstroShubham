@@ -46,6 +46,7 @@ model Booking {
   paymentStatus PaymentStatus @default(PENDING)
   amountPaid    Float
   currency      String
+  couponCode    String?       // discount code used, if any
   
   createdAt     DateTime      @default(now())
 }
@@ -64,4 +65,17 @@ model Testimonial {
   rating    Int      @default(5)
   approved  Boolean  @default(true)
   createdAt DateTime @default(now())
+}
+
+// Discount codes the owner can add or switch off in Supabase (Table Editor -> Coupon).
+model Coupon {
+  code       String    @id
+  percentOff Int       // 1-90
+  appliesTo  String    @default("all") // all | general | marriage
+  maxUses    Int?      // empty = unlimited
+  usedCount  Int       @default(0)
+  expiresAt  DateTime? // empty = never
+  active     Boolean   @default(true)
+  note       String?
+  createdAt  DateTime  @default(now())
 }

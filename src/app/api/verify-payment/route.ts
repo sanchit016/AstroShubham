@@ -21,7 +21,7 @@ async function expectedPaypalCharge(paypalOrderId: string, details: any): Promis
   }
   if (!details?.packageId || !isSupportedCurrency(details?.currency)) return null;
   const pkg = getPackage(details.packageId);
-  return { amount: getCouponPrice(pkg, details.currency, details.couponCode), currency: details.currency };
+  return { amount: await getCouponPrice(pkg, details.currency, details.couponCode), currency: details.currency };
 }
 
 async function verifyPaypalPayment(paypalOrderId: string, fallbackDetails?: any) {

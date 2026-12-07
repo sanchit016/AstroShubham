@@ -3,6 +3,7 @@ import { googleCalendar } from "@/lib/googleCalendar";
 import { sendBookingConfirmation } from "@/lib/email";
 import { mockDb } from "@/lib/mockDb";
 import { PACKAGES, isSupportedCurrency } from "@/lib/pricing";
+import { recordCouponUse } from "@/lib/coupons.server";
 
 // Helper to resolve package name by price and currency
 export function getPackageNameByPrice(price: number, currency: string): string {
@@ -68,6 +69,7 @@ export async function finalizeBooking(
         },
       });
       console.log(`Booking for Order ${orderId} successfully finalized in DB.`);
+      await recordCouponUse(updatedBooking?.couponCode);
     }
   } catch (err: any) {
     console.warn("Database connection issue during finalizeBooking. Falling back to direct Google Calendar & Email processing:", err?.message || err);
