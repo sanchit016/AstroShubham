@@ -20,7 +20,7 @@ export default function ReviewsStrip() {
           <span style={{ fontFamily: "var(--m-serif)", fontSize: 36, fontWeight: 600, lineHeight: 1 }}>{average.toFixed(1)}</span>
           <span className="m-stack" style={{ gap: 6 }}>
             <Stars rating={Math.round(average)} />
-            <span style={{ fontSize: 13, lineHeight: 1, color: "#F1DDEB" }}>{reviews.length} verified reviews</span>
+            <span style={{ fontSize: 13, lineHeight: 1, color: "#F1DDEB" }}>{reviews.length} verified review{reviews.length === 1 ? "" : "s"}</span>
           </span>
         </div>
       </div>

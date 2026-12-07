@@ -35,4 +35,4 @@ export function useReviews() {
 }
 
 /** Show the reviews section on the home page only once there are enough real reviews. */
-export const MIN_REVIEWS_TO_SHOW = 3;
+export const MIN_REVIEWS_TO_SHOW = 1;
