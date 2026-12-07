@@ -1,4 +1,10 @@
+import Link from "next/link";
 import type { Review } from "./reviews";
+import { mPath } from "./contact";
+
+// Home-page cards show at most this many lines of a review, so every card is the same height.
+const CLAMP_LINES = 5;
+const CLAMP_CHARS = 190; // longer than this usually needs more than five lines at 290px
 
 export function Stars({ rating, size = 14 }: { rating: number; size?: number }) {
   return (
@@ -12,11 +18,44 @@ export function Stars({ rating, size = 14 }: { rating: number; size?: number }) 
   );
 }
 
-export default function ReviewCard({ r, width }: { r: Review; width?: number }) {
+/** `compact` is for the home-page strip: fixed height, review cut to a few lines with a link to read the rest. */
+export default function ReviewCard({ r, width, compact = false }: { r: Review; width?: number; compact?: boolean }) {
+  const cut = compact && r.quote.length > CLAMP_CHARS;
   return (
-    <article className="m-glass m-stack" style={{ flex: width ? `0 0 ${width}px` : undefined, boxSizing: "border-box", borderRadius: 26, padding: 24, gap: 16, scrollSnapAlign: "start" }}>
+    <article
+      className="m-glass m-stack"
+      style={{
+        flex: width ? `0 0 ${width}px` : undefined,
+        height: compact ? 304 : undefined,
+        boxSizing: "border-box",
+        borderRadius: 26,
+        padding: 24,
+        gap: 14,
+        scrollSnapAlign: "start",
+      }}
+    >
       <Stars rating={r.rating} />
-      <p style={{ margin: 0, fontFamily: "var(--m-serif)", fontSize: 16, lineHeight: 1.6 }}>{r.quote}</p>
+      <div className="m-stack" style={{ gap: 6, flex: "0 0 auto" }}>
+        <p
+          style={{
+            margin: 0,
+            fontFamily: "var(--m-serif)",
+            fontSize: 16,
+            lineHeight: 1.6,
+            flexShrink: 0,
+            ...(compact
+              ? { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: cut ? CLAMP_LINES - 1 : CLAMP_LINES, overflow: "hidden" }
+              : {}),
+          }}
+        >
+          {r.quote}
+        </p>
+        {cut && (
+          <Link href={mPath("/reviews")} style={{ fontSize: 13, fontWeight: 600, color: "#FFD58C" }}>
+            Read full review
+          </Link>
+        )}
+      </div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: "auto", paddingTop: 16, borderTop: "1px solid rgba(255,255,255,.2)" }}>
         <span className="m-stack" style={{ gap: 4, minWidth: 0 }}>
           <span style={{ fontSize: 14, fontWeight: 700 }}>{r.name}</span>

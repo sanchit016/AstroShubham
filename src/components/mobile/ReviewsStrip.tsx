@@ -26,7 +26,7 @@ export default function ReviewsStrip() {
       </div>
       <div className="m-scroll-x" style={{ padding: "0 22px", scrollPaddingLeft: 22 }}>
         {reviews.slice(0, 6).map((r) => (
-          <ReviewCard key={r.id} r={r} width={290} />
+          <ReviewCard key={r.id} r={r} width={290} compact />
         ))}
         <span aria-hidden="true" style={{ flex: "0 0 10px" }} />
       </div>
