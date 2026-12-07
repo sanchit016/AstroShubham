@@ -189,7 +189,7 @@ const jsonLd = {
       image: `${siteUrl}/og-image.png`,
       description:
         "Online Vedic & Lal Kitab astrology consultations by Shubham Chhabra. Direct 1-on-1 sessions on Google Meet covering career direction, marriage compatibility, health, and life clarity for clients in the USA, Canada, India, and across the globe.",
-      priceRange: "₹1,100 - ₹2,100 / $25 - $40 USD / $35 - $50 CAD",
+      priceRange: "₹2,100 - ₹3,100 / $40 - $60 USD / $55 - $85 CAD",
       email: "astroshubhamchhabra@gmail.com",
       address: {
         "@type": "PostalAddress",
@@ -227,7 +227,7 @@ const jsonLd = {
             name: "General Vedic & Lal Kitab Consultation (Unlimited Questions)",
             description:
               "45-minute 1-on-1 private video consultation covering career, finance, health, and life guidance. Ask any number of questions with practical Lal Kitab remedies.",
-            price: "25",
+            price: "40",
             priceCurrency: "USD",
             availability: "https://schema.org/InStock",
             url: `${siteUrl}/#book`,
@@ -237,7 +237,7 @@ const jsonLd = {
             name: "Marriage Match & Couple Consultation (Gun Milan)",
             description:
               "60-minute comprehensive double-chart reading with Ashtakoot Gun Milan, Manglik dosha checks, Venus placement analysis, and harmony remedies for couples in USA, Canada, and India.",
-            price: "40",
+            price: "60",
             priceCurrency: "USD",
             availability: "https://schema.org/InStock",
             url: `${siteUrl}/#book`,

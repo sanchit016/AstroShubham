@@ -86,7 +86,7 @@ const jsonLd = {
         "Personalized Lal Kitab horoscope reading, Varshphal (yearly chart) analysis, planetary debt diagnosis, and practical home-based remedies that require zero costly stones or commercial pujas.",
       "offers": {
         "@type": "Offer",
-        "price": "25",
+        "price": "40",
         "priceCurrency": "USD",
         "url": `${siteUrl}/#book`,
         "availability": "https://schema.org/InStock",

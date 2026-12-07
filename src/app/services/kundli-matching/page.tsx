@@ -88,7 +88,7 @@ const jsonLd = {
         "In-depth double-chart Vedic Kundli matching covering 36 Ashtakoot Guna Milan, Manglik Dosha, Venus placements, and practical Lal Kitab harmony remedies conducted 1-on-1 on Google Meet.",
       "offers": {
         "@type": "Offer",
-        "price": "40",
+        "price": "60",
         "priceCurrency": "USD",
         "url": `${siteUrl}/#book`,
         "availability": "https://schema.org/InStock",

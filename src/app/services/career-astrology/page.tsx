@@ -86,7 +86,7 @@ const jsonLd = {
         "Detailed Vedic birth chart reading focused on 10th house (Karma Bhava), 2nd & 11th wealth houses, D10 Dasamsa divisional chart, job switch timing, promotion forecasts, and practical business remedies.",
       "offers": {
         "@type": "Offer",
-        "price": "25",
+        "price": "40",
         "priceCurrency": "USD",
         "url": `${siteUrl}/#book`,
         "availability": "https://schema.org/InStock",

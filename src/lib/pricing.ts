@@ -29,7 +29,7 @@ export const PACKAGES: PackageDefinition[] = [
       "Connect for a private consultation to discuss all your life aspects (Career, Health, Family, etc.). Ask any number of questions.",
     duration: "45 Minutes",
     durationMinutes: 45,
-    prices: { USD: 25, INR: 1100, CAD: 30 },
+    prices: { USD: 40, INR: 2100, CAD: 55 },
   },
   {
     id: "marriage",
@@ -38,7 +38,7 @@ export const PACKAGES: PackageDefinition[] = [
       "Detailed Vedic & Lal Kitab compatibility reading for couples. Includes Gun Milan, planetary charts comparison, and Venus/7th house adjustments.",
     duration: "60 Minutes",
     durationMinutes: 60,
-    prices: { USD: 40, INR: 2100, CAD: 50 },
+    prices: { USD: 60, INR: 3100, CAD: 85 },
   },
 ];
 
