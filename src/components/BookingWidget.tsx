@@ -463,6 +463,7 @@ export default function BookingWidget() {
                   packageId: selectedPackage.id,
                   timeSlotId: selectedSlotId,
                   currency,
+                  couponCode: appliedCoupon || undefined,
                   ...formData,
                 }),
               });

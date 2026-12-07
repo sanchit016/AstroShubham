@@ -11,7 +11,9 @@ export async function POST(req: Request) {
 
     const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
     if (!webhookSecret) {
-      console.warn("RAZORPAY_WEBHOOK_SECRET is not configured in .env. Proceeding without verification (local dev only).");
+      // Without the secret anyone could post a fake "payment captured" event, so refuse.
+      console.error("RAZORPAY_WEBHOOK_SECRET is not configured; ignoring unverified webhook.");
+      return NextResponse.json({ error: "Webhook not configured" }, { status: 503 });
     }
 
     const rawBody = await req.text();

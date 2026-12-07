@@ -2,12 +2,32 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { mockDb } from "@/lib/mockDb";
 import { paypal } from "@/lib/paypal";
+import { db } from "@/lib/db";
 import { finalizeBooking, finalizeMockBooking, releaseBookingSlot } from "@/lib/bookingService";
+import { getPackage, isSupportedCurrency } from "@/lib/pricing";
+import { getCouponPrice } from "@/lib/coupons.server";
+
+// Fake payments are only accepted in the local demo (npm run dev:mock), never on the live site.
+const MOCK_PAYMENTS = process.env.NEXT_PUBLIC_MOCK_MODE === "1";
+
+// What this PayPal order should cost: the pending booking saved when checkout started, or, if the
+// database was unreachable then, the server's own price for the package (and coupon) requested.
+async function expectedPaypalCharge(paypalOrderId: string, details: any): Promise<{ amount: number; currency: string } | null> {
+  try {
+    const booking = await db.booking.findUnique({ where: { orderId: paypalOrderId } });
+    if (booking) return { amount: Number(booking.amountPaid), currency: booking.currency };
+  } catch (err: any) {
+    console.warn("DB lookup failed while checking PayPal amount:", err?.message || err);
+  }
+  if (!details?.packageId || !isSupportedCurrency(details?.currency)) return null;
+  const pkg = getPackage(details.packageId);
+  return { amount: getCouponPrice(pkg, details.currency, details.couponCode), currency: details.currency };
+}
 
 async function verifyPaypalPayment(paypalOrderId: string, fallbackDetails?: any) {
   try {
     // --- MOCK FALLBACK CHECK ---
-    if (paypalOrderId.startsWith("order_mock")) {
+    if (MOCK_PAYMENTS && paypalOrderId.startsWith("order_mock")) {
       console.log("Mock PayPal order detected. Finalizing in-memory...");
       const mockBooking = await finalizeMockBooking(paypalOrderId, `mock_capture_${Date.now()}`);
       return NextResponse.json({ success: true, message: "Mock PayPal payment verified and finalized." });
@@ -15,6 +35,22 @@ async function verifyPaypalPayment(paypalOrderId: string, fallbackDetails?: any)
 
     if (!paypal.isConfigured()) {
       return NextResponse.json({ success: false, error: "PayPal is not configured." }, { status: 500 });
+    }
+
+    // Check the order is for the right amount before taking the money: PayPal orders can be
+    // created from the browser with the public client id, so the amount can't be trusted.
+    const expected = await expectedPaypalCharge(paypalOrderId, fallbackDetails);
+    const order = await paypal.getOrder(paypalOrderId);
+    if (
+      !expected ||
+      order.currency !== expected.currency ||
+      !(order.amount >= expected.amount - 0.005)
+    ) {
+      console.error(`PayPal amount mismatch for ${paypalOrderId}: got ${order.amount} ${order.currency}, expected`, expected);
+      return NextResponse.json(
+        { success: false, error: "The payment amount doesn't match this booking. You have not been charged." },
+        { status: 400 }
+      );
     }
 
     const capture = await paypal.captureOrder(paypalOrderId);
@@ -62,7 +98,7 @@ export async function POST(req: Request) {
     }
 
     // --- MOCK FALLBACK CHECK ---
-    if (razorpay_order_id.startsWith("order_mock") || razorpay_signature === "mock_signature") {
+    if (MOCK_PAYMENTS && (razorpay_order_id.startsWith("order_mock") || razorpay_signature === "mock_signature")) {
       console.log("Mock Order detected. Finalizing in-memory...");
       await finalizeMockBooking(razorpay_order_id, razorpay_payment_id);
       return NextResponse.json({ success: true, message: "Mock payment verified and finalized." });
@@ -70,9 +106,11 @@ export async function POST(req: Request) {
 
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
     if (!keySecret) {
-      console.error("Razorpay Key Secret is missing.");
-      await finalizeBooking(razorpay_order_id, razorpay_payment_id, body);
-      return NextResponse.json({ success: true, message: "Payment verified." });
+      console.error("Razorpay Key Secret is missing; cannot verify payment.");
+      return NextResponse.json(
+        { success: false, error: "We couldn't confirm the payment. Please contact us." },
+        { status: 500 }
+      );
     }
 
     // Standard Razorpay Signature Verification

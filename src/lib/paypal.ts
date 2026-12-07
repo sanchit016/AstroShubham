@@ -74,11 +74,26 @@ export const paypal = {
     return data;
   },
 
+  // Reads an order's amount and currency, so the server can check it before capturing.
+  getOrder: async (orderId: string): Promise<{ status: string; amount: number; currency: string }> => {
+    const accessToken = await getAccessToken();
+    const response = await fetch(`${API_BASE}/v2/checkout/orders/${encodeURIComponent(orderId)}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(`Failed to read PayPal order: ${data.message || JSON.stringify(data)}`);
+    }
+    const unit = data.purchase_units?.[0]?.amount;
+    return { status: data.status, amount: Number(unit?.value ?? NaN), currency: String(unit?.currency_code ?? "") };
+  },
+
   // Captures a previously created & buyer-approved PayPal order. Returns the capture id on success.
   captureOrder: async (orderId: string): Promise<{ status: string; captureId: string | null }> => {
     const accessToken = await getAccessToken();
 
-    const response = await fetch(`${API_BASE}/v2/checkout/orders/${orderId}/capture`, {
+    const response = await fetch(`${API_BASE}/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

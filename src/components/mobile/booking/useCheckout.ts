@@ -177,6 +177,7 @@ export function useCheckout() {
                   packageId: args.pkg.id,
                   timeSlotId: args.slotId,
                   currency: args.currency,
+                  couponCode: args.coupon || undefined,
                   ...args.details,
                 }),
               }).then((r) => r.json());

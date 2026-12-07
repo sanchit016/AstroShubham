@@ -7,6 +7,9 @@ import { googleCalendar } from "@/lib/googleCalendar";
 import { getPackage, getPrice, getAmountInSubunits, isSupportedCurrency, type CurrencyCode } from "@/lib/pricing";
 import { getCouponPrice, getCouponAmountInSubunits } from "@/lib/coupons.server";
 
+// Fake orders are only allowed in the local demo (npm run dev:mock), never on the live site.
+const MOCK_PAYMENTS = process.env.NEXT_PUBLIC_MOCK_MODE === "1";
+
 type CheckoutOrderResult =
   | { ok: true; provider: "razorpay"; orderId: string; razorpayKeyId: string }
   | { ok: true; provider: "paypal"; orderId: string; paypalClientId: string }
@@ -30,7 +33,11 @@ async function createCheckoutOrder(
       });
       orderId = razorpayOrder.id;
     } catch (razorpayErr: any) {
-      console.error("Razorpay Order Creation Error (using mock ID instead):", razorpayErr);
+      if (!MOCK_PAYMENTS) {
+        console.error("Razorpay Order Creation Error:", razorpayErr);
+        return { ok: false, status: 502, error: "Failed to start the payment. Please try again shortly." };
+      }
+      console.error("Razorpay Order Creation Error (mock mode, using mock ID):", razorpayErr);
       orderId = `order_mock_${Date.now()}`;
     }
     return { ok: true, provider: "razorpay", orderId, razorpayKeyId: process.env.RAZORPAY_KEY_ID || "MOCK_KEY_ID" };
