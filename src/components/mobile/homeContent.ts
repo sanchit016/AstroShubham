@@ -11,6 +11,18 @@ export const TOPICS = [
 
 export const FAQS = [
   {
+    q: "Is an online consultation as accurate as meeting in person?",
+    a: "Yes. A reading depends on your birth date, time and place, not on being in the same room. On Google Meet, Shubham shares your chart on screen and you can ask follow-up questions just as you would in person.",
+  },
+  {
+    q: "Do you do kundli matching for NRI couples in the USA, Canada and the UK?",
+    a: "Yes. Kundli matching (Gun Milan) is one of the most booked sessions. Both partners' charts are compared in a 60-minute call, including the Manglik check and whether any dosha is cancelled, and families can join the call.",
+  },
+  {
+    q: "What times can I book?",
+    a: "Sessions run Monday to Saturday. The booking page shows every open slot in your own time zone, so there's no converting from Indian time.",
+  },
+  {
     q: "Can I book for my son, daughter or parents?",
     a: "Yes. Many families abroad book for relatives in India or for a prospective match. Share their birth details when you book, and you can discuss more than one chart in your session.",
   },

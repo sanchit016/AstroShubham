@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SERVICE_SEO } from "@/lib/seo";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -8,9 +9,8 @@ const siteUrl = "https://astroshubhamchhabra.com";
 const pageUrl = `${siteUrl}/services/career-astrology`;
 
 export const metadata: Metadata = {
-  title: "Career Astrology Consultation & Wealth Forecast | Shubham Chhabra",
-  description:
-    "Expert Career & Financial Vedic Astrology reading by Shubham Chhabra. 10th House Karma Bhava & D10 Dasamsa analysis, job change timing, business vs. employment, and wealth remedies for seekers in USA, Canada, and India.",
+  title: SERVICE_SEO["career-astrology"].title,
+  description: SERVICE_SEO["career-astrology"].description,
   keywords: [
     "career astrology consultation",
     "job change astrology",
@@ -88,14 +88,9 @@ const jsonLd = {
         "@type": "Offer",
         "price": "40",
         "priceCurrency": "USD",
-        "url": `${siteUrl}/#book`,
+        "url": `${siteUrl}/book`,
         "availability": "https://schema.org/InStock",
-      },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.9",
-        "reviewCount": "154",
-      },
+      }
     },
     {
       "@type": "FAQPage",

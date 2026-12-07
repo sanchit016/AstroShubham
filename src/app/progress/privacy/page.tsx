@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import MobilePolicyPage from "@/components/mobile/MobilePolicyPage";
 import { POLICIES } from "@/content/mobilePages";
+import { mobileRobots } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: `${POLICIES.privacy.title} | AstroShubham`,
+  title: `${POLICIES.privacy.title}`,
   alternates: { canonical: "/privacy" },
-  robots: { index: false, follow: true },
+  robots: mobileRobots,
 };
 
 export default function MobilePolicyRoute() {

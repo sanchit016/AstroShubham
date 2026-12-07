@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SERVICE_SEO } from "@/lib/seo";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -8,9 +9,8 @@ const siteUrl = "https://astroshubhamchhabra.com";
 const pageUrl = `${siteUrl}/services/lal-kitab-remedies`;
 
 export const metadata: Metadata = {
-  title: "Lal Kitab Remedies & Astrological Consultation | Practical Guidance by Shubham Chhabra",
-  description:
-    "Discover authentic, practical Lal Kitab astrology remedies without expensive gemstones or commercial rituals. 1-on-1 private video consultations with Shubham Chhabra for clients in USA, Canada, and India.",
+  title: SERVICE_SEO["lal-kitab-remedies"].title,
+  description: SERVICE_SEO["lal-kitab-remedies"].description,
   keywords: [
     "Lal Kitab remedies",
     "Lal Kitab astrologer online",
@@ -88,14 +88,9 @@ const jsonLd = {
         "@type": "Offer",
         "price": "40",
         "priceCurrency": "USD",
-        "url": `${siteUrl}/#book`,
+        "url": `${siteUrl}/book`,
         "availability": "https://schema.org/InStock",
-      },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.9",
-        "reviewCount": "154",
-      },
+      }
     },
     {
       "@type": "FAQPage",

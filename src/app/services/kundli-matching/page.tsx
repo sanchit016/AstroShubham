@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SERVICE_SEO } from "@/lib/seo";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -8,9 +9,8 @@ const siteUrl = "https://astroshubhamchhabra.com";
 const pageUrl = `${siteUrl}/services/kundli-matching`;
 
 export const metadata: Metadata = {
-  title: "Online Kundli Matching for Marriage | Gun Milan & Compatibility Analysis",
-  description:
-    "Expert Vedic & Lal Kitab Kundli Matching (Gun Milan) by Shubham Chhabra. Comprehensive 36 Guna analysis, Manglik Dosha remedies, Bhakoot & Nadi compatibility for seekers in the USA, Canada, and India.",
+  title: SERVICE_SEO["kundli-matching"].title,
+  description: SERVICE_SEO["kundli-matching"].description,
   keywords: [
     "Kundli matching online",
     "Gun Milan for marriage",
@@ -90,14 +90,9 @@ const jsonLd = {
         "@type": "Offer",
         "price": "60",
         "priceCurrency": "USD",
-        "url": `${siteUrl}/#book`,
+        "url": `${siteUrl}/book`,
         "availability": "https://schema.org/InStock",
-      },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.9",
-        "reviewCount": "154",
-      },
+      }
     },
     {
       "@type": "FAQPage",

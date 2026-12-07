@@ -2,10 +2,9 @@ import "./mobile.css";
 import { MOCK_MODE } from "./demo";
 import LocationGate from "./LocationGate";
 
-// Mobile fonts are loaded straight from Google Fonts rather than next/font: a second set of
-// next/font fonts alongside the root layout's broke the Turbopack production build.
-const FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Lora:wght@500;600;700&display=swap";
+// Mobile fonts (DM Sans, Lora) are self-hosted in public/fonts with @font-face in mobile.css.
+// (next/font isn't used: a second set of next/font fonts broke the Turbopack production build.)
+// The two used above the fold are preloaded so text renders in its final font sooner.
 
 /**
  * `askLocation` shows the intro + location question. It is only used on the booking flow
@@ -14,9 +13,8 @@ const FONTS_URL =
 export default function MobileShell({ children, askLocation = false }: { children: React.ReactNode; askLocation?: boolean }) {
   return (
     <>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      <link rel="stylesheet" href={FONTS_URL} precedence="default" />
+      <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
+      <link rel="preload" href="/fonts/lora-latin-600-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
       {MOCK_MODE && (
         <div
           role="status"

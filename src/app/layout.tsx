@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { HOME_SEO } from "@/lib/seo";
 import "./globals.css";
 
 // Fonts load through a plain stylesheet link instead of next/font: Turbopack's
@@ -12,11 +13,10 @@ const siteUrl = "https://astroshubhamchhabra.com";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "AstroShubham | Best Vedic & Lal Kitab Astrologer – USA, Canada & India",
+    default: HOME_SEO.title,
     template: "%s | AstroShubham",
   },
-  description:
-    "Consult top Vedic & Lal Kitab Astrologer Shubham Chhabra online via Google Meet. Accurate, honest guidance on career, marriage matching (Gun Milan), wealth, health, and practical planetary remedies. Serving clients across the USA, Canada, India, and worldwide with local timezone slots.",
+  description: HOME_SEO.description,
   keywords: [
     // Brand & Astrologer Keywords
     "Shubham Chhabra",
@@ -203,13 +203,6 @@ const jsonLd = {
       founder: {
         "@id": `${siteUrl}/#astrologer`,
       },
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: "4.9",
-        reviewCount: "154",
-        bestRating: "5",
-        worstRating: "1",
-      },
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Astrology Consultation Packages",
@@ -222,7 +215,7 @@ const jsonLd = {
             price: "40",
             priceCurrency: "USD",
             availability: "https://schema.org/InStock",
-            url: `${siteUrl}/#book`,
+            url: `${siteUrl}/book`,
           },
           {
             "@type": "Offer",
@@ -232,7 +225,7 @@ const jsonLd = {
             price: "60",
             priceCurrency: "USD",
             availability: "https://schema.org/InStock",
-            url: `${siteUrl}/#book`,
+            url: `${siteUrl}/book`,
           },
         ],
       },

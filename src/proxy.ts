@@ -41,6 +41,14 @@ export function proxy(request: NextRequest) {
     return res;
   }
 
+  // The mobile pages live at the real URLs now, so /progress addresses are duplicates:
+  // send people and search engines to the real one.
+  if (pathname === "/progress" || pathname.startsWith("/progress/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.slice("/progress".length) || "/";
+    return NextResponse.redirect(url, 308);
+  }
+
   if (!MOBILE_PATHS.has(pathname) || !wantsMobile(request)) return NextResponse.next();
   const url = request.nextUrl.clone();
   url.pathname = pathname === "/" ? "/progress" : `/progress${pathname}`;
@@ -48,5 +56,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/services/:path*", "/privacy", "/terms", "/refund", "/reviews/:path*"],
+  matcher: ["/", "/services/:path*", "/privacy", "/terms", "/refund", "/reviews/:path*", "/progress", "/progress/:path*"],
 };
