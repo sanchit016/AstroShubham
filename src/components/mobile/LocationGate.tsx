@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { MapPin, Search, ArrowRight, ChevronLeft, Clock, Check, Video, Globe2, Sparkles } from "lucide-react";
+import { MapPin, Search, ArrowRight, ChevronLeft, Clock, Video, Globe2, Sparkles } from "lucide-react";
 import {
   usePlace,
   useIsClient,
@@ -20,6 +20,45 @@ type Stage = "intro" | "ask" | "city" | "tz";
 
 const STAR = "M12 2 L13.8 10.2 L22 12 L13.8 13.8 L12 22 L10.2 13.8 L2 12 L10.2 10.2 Z";
 const INTRO_MS = 6000;
+
+// Common zones for our clients, shown before any search.
+const COMMON_ZONES = [
+  { tz: "America/Los_Angeles", label: "Pacific Time", sub: "Los Angeles, Bay Area, Seattle, Vancouver" },
+  { tz: "America/Denver", label: "Mountain Time", sub: "Denver, Calgary, Edmonton" },
+  { tz: "America/Chicago", label: "Central Time", sub: "Chicago, Dallas, Houston, Austin, Winnipeg" },
+  { tz: "America/New_York", label: "Eastern Time (US)", sub: "New York, New Jersey, Boston, Atlanta" },
+  { tz: "America/Toronto", label: "Eastern Time (Canada)", sub: "Toronto, Brampton, Ottawa, Montreal" },
+  { tz: "America/Halifax", label: "Atlantic Time", sub: "Halifax" },
+  { tz: "Europe/London", label: "UK", sub: "London, Birmingham, Leicester" },
+  { tz: "Europe/Berlin", label: "Central Europe", sub: "Germany, Italy, France, Netherlands" },
+  { tz: "Asia/Dubai", label: "Gulf", sub: "Dubai, Abu Dhabi, Muscat" },
+  { tz: "Asia/Kolkata", label: "India", sub: "All of India" },
+  { tz: "Asia/Singapore", label: "Singapore", sub: "Singapore, Kuala Lumpur" },
+  { tz: "Australia/Sydney", label: "Eastern Australia", sub: "Sydney, Melbourne" },
+  { tz: "Australia/Perth", label: "Western Australia", sub: "Perth" },
+  { tz: "Pacific/Auckland", label: "New Zealand", sub: "Auckland, Wellington" },
+];
+
+// Browsers may list a few zones under old names; show the names people know.
+const RENAMED: Record<string, string> = {
+  "Asia/Calcutta": "Asia/Kolkata",
+  "Asia/Katmandu": "Asia/Kathmandu",
+  "Asia/Saigon": "Asia/Ho_Chi_Minh",
+  "Asia/Rangoon": "Asia/Yangon",
+  "Europe/Kiev": "Europe/Kyiv",
+  "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
+};
+function modernName(tz: string): string {
+  return RENAMED[tz] || tz;
+}
+
+function timeIn(tz: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(new Date());
+  } catch {
+    return "";
+  }
+}
 
 function allTimeZones(): string[] {
   try {
@@ -44,7 +83,7 @@ export default function LocationGate() {
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState("");
   const [query, setQuery] = useState("");
-  const [tzChoice, setTzChoice] = useState("");
+  const [tzQuery, setTzQuery] = useState("");
 
   // Arriving from the home page's location chip (?where=1): go straight to the question.
   useEffect(() => {
@@ -82,7 +121,26 @@ export default function LocationGate() {
     };
   }, [visible]);
 
-  const timeZones = useMemo(() => (stage === "tz" ? allTimeZones() : []), [stage]);
+  // Time zones: a short list of the common ones, or search all of them. The full list (~420)
+  // is only built once the visitor searches, and never rendered as one long native dropdown.
+  const tzOptions = useMemo(() => {
+    if (stage !== "tz") return [];
+    const q = tzQuery.trim().toLowerCase();
+    let zones = COMMON_ZONES;
+    if (q) {
+      const common = COMMON_ZONES.filter((z) => `${z.label} ${z.sub} ${z.tz}`.toLowerCase().includes(q));
+      const seen = new Set(common.map((z) => z.tz));
+      const rest = allTimeZones()
+        .filter((tz) => !seen.has(tz) && !(tz === "Asia/Calcutta" && seen.has("Asia/Kolkata")))
+        .map((tz) => {
+          const name = modernName(tz).replace(/_/g, " ");
+          return { tz, label: name.split("/").pop()!, sub: name };
+        })
+        .filter((z) => z.sub.toLowerCase().includes(q) || z.tz.toLowerCase().includes(q));
+      zones = [...common, ...rest].slice(0, 25);
+    }
+    return zones.map((z) => ({ ...z, now: timeIn(z.tz) }));
+  }, [stage, tzQuery]);
   const local = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return CITIES.slice(0, 12);
@@ -299,27 +357,42 @@ export default function LocationGate() {
               </button>
               <span id="gate-title" style={{ fontSize: 16, fontWeight: 800 }}>Choose your time zone</span>
             </header>
-            <div className="m-glass m-stack" style={{ borderRadius: 24, padding: 20, gap: 12 }}>
-              <label htmlFor="gate-tz" className="m-label">Time zone</label>
-              <select id="gate-tz" className="m-input" value={tzChoice} onChange={(e) => setTzChoice(e.target.value)}>
-                <option value="" style={{ color: "#1E0F26" }}>Select…</option>
-                {timeZones.map((z) => (
-                  <option key={z} value={z} style={{ color: "#1E0F26" }}>{z.replace(/_/g, " ")}</option>
-                ))}
-              </select>
-              <span style={{ fontSize: 12, lineHeight: 1.5, color: "#DCC6D6" }}>Prices show in ₹ for India, CA$ for Canada and US$ everywhere else.</span>
+            <div style={{ position: "relative" }}>
+              <Search size={18} color="#C9AEC1" aria-hidden="true" style={{ position: "absolute", left: 16, top: 17 }} />
+              <input
+                className="m-input"
+                aria-label="Search time zones"
+                value={tzQuery}
+                onChange={(e) => setTzQuery(e.target.value)}
+                placeholder="Search, e.g. Toronto or Dubai"
+                style={{ paddingLeft: 44 }}
+              />
             </div>
-            <button
-              type="button"
-              className="m-btn"
-              disabled={!tzChoice}
-              onClick={() => {
-                savePlace(placeFromTz(tzChoice));
-                done();
-              }}
-            >
-              <Check size={18} aria-hidden="true" /> Use this time zone
-            </button>
+            <div className="m-glass m-stack" role="listbox" aria-label="Time zones" style={{ borderRadius: 24, padding: 6 }}>
+              {tzOptions.map((z) => (
+                <button
+                  key={z.tz}
+                  type="button"
+                  role="option"
+                  aria-selected={false}
+                  onClick={() => {
+                    savePlace(placeFromTz(z.tz));
+                    done();
+                  }}
+                  style={{ minHeight: 54, padding: "8px 14px", border: 0, borderRadius: 16, background: "transparent", color: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, textAlign: "left" }}
+                >
+                  <span className="m-stack" style={{ gap: 1 }}>
+                    <span style={{ fontSize: 16, fontWeight: 700 }}>{z.label}</span>
+                    <span style={{ fontSize: 12, color: "#DCC6D6" }}>{z.sub}</span>
+                  </span>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: "#F1DDEB", whiteSpace: "nowrap" }}>{z.now}</span>
+                </button>
+              ))}
+              {tzOptions.length === 0 && <p style={{ margin: 0, padding: "14px", fontSize: 14, color: "#EBD9E6" }}>No time zone matches that.</p>}
+            </div>
+            <span style={{ fontSize: 12, lineHeight: 1.5, color: "#DCC6D6", textAlign: "center" }}>
+              Prices show in ₹ for India, CA$ for Canada and US$ everywhere else.
+            </span>
           </>
         )}
       </div>
