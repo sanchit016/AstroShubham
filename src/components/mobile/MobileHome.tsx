@@ -47,8 +47,6 @@ export default function MobileHome() {
     return () => io.disconnect();
   }, []);
 
-  const secondaryPrice = (pkg: ReturnType<typeof getPackage>) =>
-    currency === "INR" ? null : `${formatPrice(pkg, "INR")} in India`;
 
   return (
     <div className="m-root m-sky">
@@ -149,7 +147,6 @@ export default function MobileHome() {
               <span style={{ fontSize: 15, lineHeight: 1.55, fontWeight: 500, color: "#E6D5E2" }}>{desc}</span>
               <span style={{ fontFamily: "var(--m-serif)", fontSize: 42, fontWeight: 600, lineHeight: 1 }}>
                 {formatPrice(pkg, currency)}{" "}
-                {secondaryPrice(pkg) && <span style={{ fontFamily: "var(--m-sans)", fontSize: 14, fontWeight: 600, color: "#E6D5E2" }}>· {secondaryPrice(pkg)}</span>}
               </span>
               <Link href={`/book?pkg=${pkg.id}`} className={featured ? "m-btn" : "m-btn-outline"} style={{ height: 54, borderRadius: 27, fontSize: 16 }}>
                 Book this session

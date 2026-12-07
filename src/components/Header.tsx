@@ -5,8 +5,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { useCurrency, setGlobalCurrency } from "@/lib/useCurrency";
-import type { CurrencyCode } from "@/lib/pricing";
+import { useCurrency, setGlobalCurrency, useCurrencyOptions } from "@/lib/useCurrency";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
@@ -18,6 +17,7 @@ const NAV_ITEMS = [
 
 export default function Header() {
   const currency = useCurrency();
+  const currencyOptions = useCurrencyOptions();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -90,7 +90,7 @@ export default function Header() {
             ))}
             <li>
               <div style={{ display: "inline-flex", background: "rgba(255, 255, 255, 0.05)", padding: "2px", borderRadius: "6px", border: "1px solid var(--border-color)", gap: "2px" }}>
-                {(["INR", "USD", "CAD"] as CurrencyCode[]).map((c) => (
+                {currencyOptions.map((c) => (
                   <button
                     key={c}
                     type="button"
@@ -212,7 +212,7 @@ export default function Header() {
                 marginTop: "0.5rem",
               }}
             >
-              {(["INR", "USD", "CAD"] as CurrencyCode[]).map((c) => (
+              {currencyOptions.map((c) => (
                 <button
                   key={c}
                   type="button"

@@ -13,7 +13,7 @@ import {
   type CouponQuote,
   type PackageDefinition,
 } from "@/lib/pricing";
-import { useCurrency } from "@/lib/useCurrency";
+import { useCurrency, useIndiaPricing } from "@/lib/useCurrency";
 import type { CurrencyCode } from "@/lib/pricing";
 import { openPlacePicker } from "../place";
 import { trackEvent } from "@/lib/analytics";
@@ -114,6 +114,7 @@ export default function MobileBooking() {
   const router = useRouter();
   const params = useSearchParams();
   const placeCurrency = useCurrency();
+  const indiaPricing = useIndiaPricing();
   // Switching payment method on the last step changes the currency for this booking only.
   const [payCurrency, setPayCurrency] = useState<CurrencyCode | null>(null);
   const currency = payCurrency ?? placeCurrency;
@@ -591,8 +592,9 @@ export default function MobileBooking() {
               <div role="radiogroup" aria-label="Payment method" className="m-stack" style={{ gap: 10 }}>
                 {[
                   { inr: false, title: "PayPal or card", sub: "Visa, Mastercard, Amex, PayPal balance" },
+                  // Rupee payment (and its price) is only offered to visitors in India.
                   { inr: true, title: currency === "INR" ? "UPI, cards & net banking" : "Paying from India?", sub: currency === "INR" ? `${formatDiscountedPrice(pkg, "INR", quote)} via Razorpay` : `Switch to ${formatDiscountedPrice(pkg, "INR", quote)} · UPI and cards via Razorpay` },
-                ].map((m) => {
+                ].filter((m) => !m.inr || indiaPricing).map((m) => {
                   const on = (currency === "INR") === m.inr;
                   return (
                     <button

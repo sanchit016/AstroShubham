@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { Calendar as CalendarIcon, Clock, ArrowRight, Check, Sparkles, AlertCircle, Tag } from "lucide-react";
 import { PACKAGES, formatPrice, formatDiscountedPrice, getDiscountedPrice, type CouponQuote, type PackageDefinition, type CurrencyCode } from "@/lib/pricing";
-import { useCurrency, setGlobalCurrency } from "@/lib/useCurrency";
+import { useCurrency, setGlobalCurrency, useCurrencyOptions } from "@/lib/useCurrency";
 import { trackEvent } from "@/lib/analytics";
 
 const stepVariants: Variants = {
@@ -43,6 +43,7 @@ export default function BookingWidget() {
   // Currency is auto-detected from the visitor's locale/timezone (India -> INR, Canada -> CAD,
   // else USD) and shared with the homepage via useCurrency — no manual selector.
   const currency = useCurrency();
+  const currencyOptions = useCurrencyOptions();
   const [selectedPackage, setSelectedPackage] = useState<PackageDefinition>(PACKAGES[0]);
 
   // Slots fetched from the API
@@ -637,7 +638,7 @@ export default function BookingWidget() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "0.8rem" }}>
             <h3 style={{ margin: 0, color: "var(--text-primary)", fontSize: "1.2rem" }}>Choose Consultation Plan</h3>
             <div style={{ display: "inline-flex", background: "rgba(255, 255, 255, 0.03)", padding: "3px", borderRadius: "6px", border: "1px solid var(--border-color)", gap: "4px" }}>
-              {(["INR", "USD", "CAD"] as CurrencyCode[]).map((c) => (
+              {currencyOptions.map((c) => (
                 <button
                   key={c}
                   type="button"

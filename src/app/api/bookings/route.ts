@@ -79,6 +79,15 @@ export async function POST(req: Request) {
       );
     }
 
+    // Rupee pricing is only for clients in India (country from Vercel's IP lookup).
+    const ipCountry = req.headers.get("x-vercel-ip-country");
+    if (currency === "INR" && ipCountry && ipCountry.toUpperCase() !== "IN") {
+      return NextResponse.json(
+        { success: false, error: "Indian rupee pricing is only available for bookings from India. Please pay in USD or CAD." },
+        { status: 400 }
+      );
+    }
+
     // Phone is required so we can send the session link and reminders on WhatsApp.
     const phoneDigits = typeof phone === "string" ? phone.replace(/\D/g, "") : "";
     if (phoneDigits.length < 7 || phoneDigits.length > 15) {
