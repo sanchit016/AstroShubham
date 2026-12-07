@@ -1,19 +1,11 @@
 import type { Metadata } from "next";
-import { Outfit, Inter } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
+// Fonts load through a plain stylesheet link instead of next/font: Turbopack's
+// next/font/google loader fails on Vercel ("queries have exactly one entry").
+const ROOT_FONTS_URL =
+  "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap";
 
 const siteUrl = "https://astroshubhamchhabra.com";
 
@@ -264,8 +256,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${outfit.variable} ${inter.variable}`}>
+    <html
+      lang="en"
+      style={{ ["--font-outfit" as string]: '"Outfit"', ["--font-inter" as string]: '"Inter"' }}
+    >
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link rel="stylesheet" href={ROOT_FONTS_URL} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
