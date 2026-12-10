@@ -13,6 +13,10 @@ export const metadata: Metadata = {
   description: SERVICE_SEO["kundli-matching"].description,
   keywords: [
     "Kundli matching online",
+    "marriage matching online",
+    "kundli milan online",
+    "horoscope matching for NRI",
+    "marriage matching astrologer USA",
     "Gun Milan for marriage",
     "Kundli matching for NRI USA",
     "Kundli matching Canada",
@@ -45,6 +49,10 @@ export const metadata: Metadata = {
 };
 
 const FAQS = [
+  {
+    q: "Is kundli matching the same as marriage matching or horoscope matching?",
+    a: "Yes. Kundli matching, kundli milan, marriage matching, horoscope matching and Gun Milan all mean comparing both partners' birth charts before marriage. Shubham checks the 36 gunas, Manglik dosha and the deeper chart factors, not just the score.",
+  },
   {
     q: "How does online Kundli matching work for partners in different countries (e.g. USA, Canada, India)?",
     a: "Shubham Chhabra analyzes the exact birth time, date, and city coordinates of both partners to cast precise Lagna, Navamsha (D9), and Moon charts. The consultation is conducted via a private 60-minute Google Meet session with flexible timezone slots.",

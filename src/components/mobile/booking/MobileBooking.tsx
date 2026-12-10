@@ -41,7 +41,7 @@ type Step = 0 | 1 | 2 | 3 | 4; // session, time, details, payment, confirmed
 
 const PACKAGE_COPY: Record<string, { title: string; desc: string }> = {
   general: { title: "General consultation", desc: "Career, health, family, money — ask anything." },
-  marriage: { title: "Marriage matching for couples", desc: "Both kundlis compared — Gun Milan, Manglik check and simple remedies." },
+  marriage: { title: "Kundli & marriage matching", desc: "Both kundlis compared — Gun Milan, Manglik check and simple remedies." },
 };
 
 const COUNTRY_CODES = [

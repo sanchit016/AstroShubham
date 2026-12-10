@@ -18,15 +18,15 @@ type Faq = { q: string; a: string };
 export const HOME_SEO = {
   title: "Online Indian Astrologer for USA & Canada | AstroShubham",
   description:
-    "Private Google Meet consultations with Vedic & Lal Kitab astrologer Shubham Chhabra: kundli matching, career and life questions, in your own time zone.",
+    "30-year legacy in Vedic & Lal Kitab astrology. Private Google Meet sessions with Shubham Chhabra: kundli & marriage matching, career, in your time zone.",
 };
 
 export const SERVICE_SEO = {
   "kundli-matching": {
-    name: "Online Kundli Matching (Gun Milan)",
-    title: "Online Kundli Matching & Gun Milan for NRIs",
+    name: "Online Kundli Matching & Marriage Matching (Gun Milan)",
+    title: "Kundli Matching & Marriage Matching Online for NRIs",
     description:
-      "Kundli matching with Shubham Chhabra on Google Meet: 36-guna Gun Milan, Manglik check and simple Lal Kitab remedies. For couples in the USA, Canada & India.",
+      "Kundli matching (marriage matching / Gun Milan) on Google Meet: 36 gunas, Manglik check and simple Lal Kitab remedies. For couples in the USA, Canada & India.",
   },
   "lal-kitab-remedies": {
     name: "Lal Kitab Remedies Consultation",

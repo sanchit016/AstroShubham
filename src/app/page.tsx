@@ -362,7 +362,7 @@ export default function Home() {
                 Meet Shubham Chhabra
               </motion.h2>
               <motion.p variants={fadeUp} style={{ fontSize: "1rem" }}>
-                With over a decade of dedication to the study of ancient Vedic scriptures and Lal Kitab remedies, Shubham bridges traditional astrological wisdom with modern life choices. He specializes in providing rational, actionable advice without fear-mongering.
+                Carrying a 30-year legacy in ancient Vedic scriptures and Lal Kitab remedies, Shubham bridges traditional astrological wisdom with modern life choices. He specializes in providing rational, actionable advice without fear-mongering.
               </motion.p>
               <motion.p variants={fadeUp} style={{ fontSize: "1rem" }}>
                 His consultations are focused on identifying root planetary alignments and providing simple, non-superstitious remedies (Lal Kitab adjustments, lifestyle alignment, and charity coordinates) to harmonize planetary coordinates.

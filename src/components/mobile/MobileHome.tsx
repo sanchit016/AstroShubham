@@ -182,7 +182,7 @@ export default function MobileHome() {
             <span className="m-eyebrow">About</span>
             <h2 id="about-h" className="m-h2">Meet <span className="m-accent">Shubham</span></h2>
             <p style={{ margin: 0, fontSize: 16, lineHeight: 1.65, color: "#F6E6F2" }}>
-              Over ten years of studying Vedic astrology and Lal Kitab. He reads your chart in plain words and gives practical, calm guidance.
+              A 30-year legacy in Vedic astrology and Lal Kitab. He reads your chart in plain words and gives practical, calm guidance.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {["No scare tactics", "No costly gemstones", "Simple home remedies", "Speaks English, Hindi & Punjabi"].map((t) => (

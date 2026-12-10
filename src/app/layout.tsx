@@ -57,6 +57,10 @@ export const metadata: Metadata = {
     "Vedic astrology consultation",
     "Lal Kitab astrology remedies",
     "Kundli matching online",
+    "marriage matching online",
+    "kundli milan online",
+    "horoscope matching for NRI",
+    "marriage matching astrologer USA",
     "Gun Milan for marriage",
     "career astrology consultation",
     "marriage compatibility reading",
@@ -91,7 +95,7 @@ export const metadata: Metadata = {
     alternateLocale: ["en_IN", "en_CA", "en_GB"],
     url: siteUrl,
     siteName: "AstroShubham",
-    title: "AstroShubham | Best Vedic & Lal Kitab Astrologer – USA, Canada & India",
+    title: "AstroShubham | Vedic & Lal Kitab Astrologer – USA, Canada & India",
     description:
       "Book an online Vedic & Lal Kitab astrology consultation with Shubham Chhabra. Accurate guidance on career, marriage compatibility (Gun Milan), health, and family with practical remedies.",
     images: [
