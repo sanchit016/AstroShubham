@@ -157,7 +157,7 @@ const jsonLd = {
         "Internationally recognized Vedic and Lal Kitab astrologer offering personalized consultations for clients in the United States, Canada, India, and worldwide.",
       url: siteUrl,
       sameAs: [
-        "https://www.instagram.com/astroshubham",
+        "https://www.instagram.com/astroshubham6",
         "https://www.youtube.com/@astroshubham",
       ],
       knowsAbout: [
