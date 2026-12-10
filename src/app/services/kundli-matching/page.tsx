@@ -288,7 +288,7 @@ export default function KundliMatchingPage() {
               <div style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
                 <CheckCircle2 size={20} style={{ color: "var(--gold-primary)", flexShrink: 0, marginTop: "2px" }} />
                 <span style={{ fontSize: "0.95rem", color: "var(--text-primary)", lineHeight: 1.5 }}>
-                  <strong>Real Cancellations:</strong> Over 70% of Manglik & Nadi doshas have natural Vedic nullifications.
+                  <strong>Real Cancellations:</strong> Many Manglik & Nadi doshas are cancelled by other factors in the charts, which a simple score misses.
                 </span>
               </div>
               <div style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>

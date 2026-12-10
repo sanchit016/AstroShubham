@@ -141,7 +141,7 @@ export default function MobileHome() {
           ].map(({ pkg, featured, title, desc }) => (
             <div key={pkg.id} className="m-glass m-stack" style={{ borderRadius: 30, padding: 24, gap: 12, ...(featured ? { border: "1.5px solid rgba(255,214,140,.75)" } : {}) }}>
               {featured && (
-                <span style={{ alignSelf: "flex-start", padding: "6px 12px", borderRadius: 12, background: "#FFD58C", color: "#1E0F26", fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase" }}>Most booked</span>
+                <span style={{ alignSelf: "flex-start", padding: "6px 12px", borderRadius: 12, background: "#FFD58C", color: "#1E0F26", fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase" }}>Start here</span>
               )}
               <span style={{ fontSize: 21, fontWeight: 800 }}>{title}</span>
               <span style={{ fontSize: 15, lineHeight: 1.55, fontWeight: 500, color: "#E6D5E2" }}>{desc}</span>

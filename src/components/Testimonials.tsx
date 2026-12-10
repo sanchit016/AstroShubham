@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Star, Quote, Sparkles, ArrowRight, MessageSquarePlus } from "lucide-react";
 import { fadeUp, staggerContainer, viewportOnce } from "@/lib/motion";
-import { INITIAL_TESTIMONIALS, type TestimonialItem } from "@/lib/testimonialsData";
 
 interface Testimonial {
   id: string;
@@ -31,17 +30,18 @@ function StarRating({ rating }: { rating: number }) {
 const MAX_HOMEPAGE_REVIEWS = 6;
 
 export default function Testimonials() {
-  const [testimonials, setTestimonials] = useState<Testimonial[]>(INITIAL_TESTIMONIALS);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     async function loadTestimonials() {
       try {
-        const res = await fetch("/api/testimonials");
+        // Verified reviews only (email of a paid booking, then approved).
+        const res = await fetch("/api/reviews");
         const data = await res.json();
         if (!cancelled && data.success) {
-          setTestimonials(data.testimonials || []);
+          setTestimonials(data.reviews || []);
         }
       } catch (err) {
         console.error("Error fetching testimonials:", err);
@@ -60,6 +60,7 @@ export default function Testimonials() {
     : null;
 
   const displayedTestimonials = testimonials.slice(0, MAX_HOMEPAGE_REVIEWS);
+  if (testimonials.length === 0) return null; // no real reviews yet: show nothing rather than samples
 
   return (
     <section id="testimonials" aria-label="Client Testimonials" className="section">

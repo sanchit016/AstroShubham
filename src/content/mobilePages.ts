@@ -57,7 +57,7 @@ export const SERVICES: Record<ServiceContent["slug"], ServiceContent> = {
       body:
         "Free automated websites only calculate basic Moon signs and often declare Nadi Dosha or Manglik Dosha without analyzing critical Vedic cancellation rules (Nadi Parikaran), 7th house lord planetary strength, Navamsha (D9) longevity, and Venus alignments.",
       bullets: [
-        { title: "Real cancellations", desc: "Over 70% of Manglik & Nadi doshas have natural Vedic nullifications." },
+        { title: "Real cancellations", desc: "Many Manglik & Nadi doshas are cancelled by other factors in the charts, which a simple score misses." },
         { title: "Navamsha D9 verification", desc: "Examining marital fruitfulness and future emotional bond." },
         { title: "Practical Lal Kitab remedies", desc: "Simple home & lifestyle adjustments instead of costly gems." },
       ],

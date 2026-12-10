@@ -35,7 +35,6 @@ export const metadata: Metadata = {
     "Indian astrologer in New York",
     "Indian astrologer in Texas",
     "Indian astrologer in New Jersey",
-    "best Indian astrologer in USA",
     "Kundli matching for NRI in USA",
     "astrology consultation USA Google Meet",
     
@@ -47,12 +46,9 @@ export const metadata: Metadata = {
     "Indian astrologer in Toronto",
     "Indian astrologer in Vancouver",
     "Indian astrologer in Calgary",
-    "best Indian astrologer in Canada",
     "Kundli matching Canada",
     
     // India Regional Keywords
-    "best Vedic astrologer in India",
-    "top astrologer in India",
     "Lal Kitab specialist India",
     "online Kundli reading India",
     "astrology consultation Delhi Mumbai Bangalore",
@@ -111,7 +107,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "AstroShubham | Vedic & Lal Kitab Astrology – USA, Canada & India",
     description:
-      "Private online astrology consultations with Shubham Chhabra. Career, marriage compatibility, health, and proven Lal Kitab remedies.",
+      "Private online astrology consultations with Shubham Chhabra. Career, marriage compatibility, health, and practical Lal Kitab remedies.",
     images: ["/og-image.png"],
   },
   robots: {
@@ -154,11 +150,10 @@ const jsonLd = {
       name: "Shubham Chhabra",
       jobTitle: "Vedic & Lal Kitab Astrologer",
       description:
-        "Internationally recognized Vedic and Lal Kitab astrologer offering personalized consultations for clients in the United States, Canada, India, and worldwide.",
+        "Vedic and Lal Kitab astrologer offering personalized online consultations for clients in the United States, Canada, India, and worldwide.",
       url: siteUrl,
       sameAs: [
         "https://www.instagram.com/astroshubham6",
-        "https://www.youtube.com/@astroshubham",
       ],
       knowsAbout: [
         "Vedic Astrology",

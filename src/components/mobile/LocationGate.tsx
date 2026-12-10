@@ -234,7 +234,7 @@ export default function LocationGate() {
                 Talk to <span className="m-accent">Shubham Chhabra</span>, wherever you are
               </h1>
               <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: "#F6E6F2" }}>
-                One-to-one video consultations for marriage, career, health and family — trusted by families across Canada, the USA, the UK and India.
+                One-to-one video consultations for marriage, career, health and family — for families in Canada, the USA, the UK and India.
               </p>
               <div className="m-stack" style={{ gap: 10 }}>
                 {[

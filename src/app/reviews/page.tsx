@@ -5,9 +5,8 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Star, Quote, Sparkles, CheckCircle2, AlertCircle, ArrowLeft, MessageSquarePlus } from "lucide-react";
-import { fadeUp, staggerContainer, viewportOnce } from "@/lib/motion";
-import { INITIAL_TESTIMONIALS } from "@/lib/testimonialsData";
+import { Star, Quote, Sparkles, ArrowLeft, MessageSquarePlus } from "lucide-react";
+import { fadeUp, staggerContainer } from "@/lib/motion";
 
 interface Testimonial {
   id: string;
@@ -33,51 +32,19 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
-function StarPicker({ rating, onChange }: { rating: number; onChange: (value: number) => void }) {
-  const [hovered, setHovered] = useState(0);
-  return (
-    <div style={{ display: "flex", gap: "0.4rem" }} onMouseLeave={() => setHovered(0)}>
-      {Array.from({ length: 5 }).map((_, i) => {
-        const value = i + 1;
-        const filled = value <= (hovered || rating);
-        return (
-          <motion.button
-            key={value}
-            type="button"
-            whileHover={{ scale: 1.18 }}
-            whileTap={{ scale: 0.9 }}
-            onMouseEnter={() => setHovered(value)}
-            onClick={() => onChange(value)}
-            aria-label={`Rate ${value} out of 5 stars`}
-            style={{ background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex" }}
-          >
-            <Star size={28} fill={filled ? "var(--gold-primary)" : "none"} color={filled ? "var(--gold-primary)" : "var(--border-focus)"} />
-          </motion.button>
-        );
-      })}
-    </div>
-  );
-}
-
-const initialFormState = { name: "", role: "", quote: "", rating: 5 };
-
 export default function ReviewsPage() {
-  const [testimonials, setTestimonials] = useState<Testimonial[]>(INITIAL_TESTIMONIALS);
-  const [loading, setLoading] = useState(false);
-
-  const [formData, setFormData] = useState(initialFormState);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
     async function loadTestimonials() {
       try {
-        const res = await fetch("/api/testimonials");
+        // Verified reviews only: written with the email of a paid booking, then approved.
+        const res = await fetch("/api/reviews");
         const data = await res.json();
         if (!cancelled && data.success) {
-          setTestimonials(data.testimonials || []);
+          setTestimonials(data.reviews || []);
         }
       } catch (err) {
         console.error("Error fetching testimonials:", err);
@@ -94,48 +61,6 @@ export default function ReviewsPage() {
   const averageRating = testimonials.length
     ? (testimonials.reduce((sum, t) => sum + t.rating, 0) / testimonials.length).toFixed(1)
     : null;
-
-  const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleSubmitTestimonial = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitError("");
-
-    if (!formData.name.trim() || !formData.quote.trim()) {
-      setSubmitError("Please share your name and a few words about your session.");
-      return;
-    }
-    if (formData.rating < 1) {
-      setSubmitError("Please select a star rating.");
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const res = await fetch("/api/testimonials", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        setSubmitError(data.error || "Failed to submit your testimonial.");
-        return;
-      }
-      if (data.testimonial) {
-        setTestimonials((prev) => [data.testimonial, ...prev]);
-      }
-      setSubmitted(true);
-      setFormData(initialFormState);
-    } catch (err) {
-      console.error("Error submitting testimonial:", err);
-      setSubmitError("Connection error. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   return (
     <>
@@ -202,7 +127,7 @@ export default function ReviewsPage() {
             )}
 
             <motion.div variants={fadeUp} style={{ marginTop: "2rem" }}>
-              <a href="#submit-review" className="btn btn-secondary" style={{ fontSize: "0.9rem", padding: "0.6rem 1.4rem" }}>
+              <a href="/reviews/new" className="btn btn-secondary" style={{ fontSize: "0.9rem", padding: "0.6rem 1.4rem" }}>
                 <MessageSquarePlus size={16} /> Write a Review
               </a>
             </motion.div>
@@ -270,126 +195,20 @@ export default function ReviewsPage() {
             </motion.div>
           )}
 
-          {/* Share Your Experience Section */}
+          {/* Leave a review: the verified form checks the email against a paid booking */}
           <section id="submit-review" style={{ scrollMarginTop: "100px" }}>
-            <motion.div
-              initial="hidden"
-              whileInView="show"
-              viewport={viewportOnce}
-              variants={fadeUp}
+            <div
               className="glass-card"
-              style={{ maxWidth: "680px", margin: "0 auto", padding: "3rem 2.5rem" }}
+              style={{ maxWidth: "680px", margin: "0 auto", padding: "2.5rem", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem" }}
             >
-              {submitted ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: "1.2rem", padding: "1.5rem 0" }}
-                >
-                  <CheckCircle2 size={48} style={{ color: "var(--gold-primary)" }} />
-                  <h2 style={{ color: "var(--text-primary)", fontSize: "1.6rem" }}>Thank you for your review!</h2>
-                  <p style={{ fontSize: "0.95rem", maxWidth: "460px", color: "var(--text-secondary)" }}>
-                    Your experience has been successfully published and is now live on this page.
-                  </p>
-                  <motion.button
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => setSubmitted(false)}
-                    className="btn btn-secondary"
-                    style={{ fontSize: "0.9rem", padding: "0.6rem 1.5rem" }}
-                  >
-                    Submit Another Review
-                  </motion.button>
-                </motion.div>
-              ) : (
-                <form onSubmit={handleSubmitTestimonial} className="form-container">
-                  <h2 style={{ textAlign: "center", marginBottom: "0.3rem", color: "var(--text-primary)", fontSize: "1.6rem" }}>
-                    Share Your Experience
-                  </h2>
-                  <p style={{ textAlign: "center", fontSize: "0.92rem", marginBottom: "1.5rem", color: "var(--text-secondary)" }}>
-                    Had a consultation with Shubham? Help others on their journey by leaving your feedback.
-                  </p>
-
-                  {submitError && (
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.5rem",
-                        background: "rgba(239, 68, 68, 0.08)",
-                        border: "1px solid rgba(239, 68, 68, 0.25)",
-                        padding: "0.75rem 1rem",
-                        borderRadius: "8px",
-                        color: "#dc2626",
-                        fontSize: "0.88rem",
-                      }}
-                    >
-                      <AlertCircle size={16} />
-                      <span>{submitError}</span>
-                    </div>
-                  )}
-
-                  <div className="form-group" style={{ alignItems: "center", marginBottom: "1.5rem" }}>
-                    <label className="form-label" style={{ fontWeight: 600 }}>Your Rating *</label>
-                    <StarPicker rating={formData.rating} onChange={(value) => setFormData((prev) => ({ ...prev, rating: value }))} />
-                  </div>
-
-                  <div className="form-row">
-                    <div className="form-group">
-                      <label className="form-label">Your Name *</label>
-                      <input
-                        type="text"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleFormChange}
-                        className="form-input"
-                        placeholder="e.g. Priya Sharma"
-                        maxLength={80}
-                        required
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label">Consultation Type</label>
-                      <input
-                        type="text"
-                        name="role"
-                        value={formData.role}
-                        onChange={handleFormChange}
-                        className="form-input"
-                        placeholder="e.g. Marriage Consultation"
-                        maxLength={80}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="form-group">
-                    <label className="form-label">Your Experience *</label>
-                    <textarea
-                      name="quote"
-                      value={formData.quote}
-                      onChange={handleFormChange}
-                      className="form-input"
-                      placeholder="Share how the session helped you, the clarity you received, or the guidance provided..."
-                      rows={4}
-                      maxLength={600}
-                      required
-                      style={{ resize: "vertical", fontFamily: "var(--font-body)" }}
-                    />
-                  </div>
-
-                  <motion.button
-                    whileHover={{ scale: submitting ? 1 : 1.02 }}
-                    whileTap={{ scale: submitting ? 1 : 0.98 }}
-                    type="submit"
-                    disabled={submitting}
-                    className="btn btn-primary"
-                    style={{ alignSelf: "center", padding: "0.75rem 2.5rem", fontSize: "0.95rem", opacity: submitting ? 0.7 : 1, cursor: submitting ? "not-allowed" : "pointer" }}
-                  >
-                    {submitting ? "Publishing Review..." : "Publish Review"}
-                  </motion.button>
-                </form>
-              )}
-            </motion.div>
+              <h2 style={{ color: "var(--text-primary)", fontSize: "1.6rem" }}>Had a session with Shubham?</h2>
+              <p style={{ fontSize: "0.95rem", maxWidth: "480px", color: "var(--text-secondary)" }}>
+                Share your experience using the email you booked with. Reviews are checked against a paid booking before they appear.
+              </p>
+              <Link href="/reviews/new" className="btn btn-primary" style={{ fontSize: "0.95rem", padding: "0.7rem 1.6rem" }}>
+                <MessageSquarePlus size={16} /> Leave a review
+              </Link>
+            </div>
           </section>
         </div>
       </main>
