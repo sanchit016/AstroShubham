@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import { HOME_SEO } from "@/lib/seo";
 import "./globals.css";
 
@@ -310,6 +311,7 @@ export default function RootLayout({
         )}
         <div className="nebula-glow" />
         {children}
+        <Analytics />
       </body>
     </html>
   );
