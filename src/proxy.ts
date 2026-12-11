@@ -26,9 +26,29 @@ function wantsMobile(request: NextRequest): boolean {
   return userAgent(request).device.type === "mobile";
 }
 
+// Ad clicks land on the home page first, so new visitors can read about Shubham ji before
+// booking. Meta adds fbclid to every ad click; internal "Book" links never carry it, so
+// /book keeps working normally for everyone else (emails, site buttons, search results).
+function isAdClick(request: NextRequest): boolean {
+  const q = request.nextUrl.searchParams;
+  if (q.has("fbclid")) return true;
+  const src = (q.get("utm_source") || "").toLowerCase();
+  return ["meta", "facebook", "fb", "instagram", "ig"].includes(src);
+}
+
 export function proxy(request: NextRequest) {
-  if (!MOBILE_AT_ROOT) return NextResponse.next();
   const { pathname, searchParams } = request.nextUrl;
+
+  if (pathname === "/book" && isAdClick(request)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    // Keep fbclid/utm params so the Meta pixel and analytics still credit the ad.
+    if (!url.searchParams.has("utm_source")) url.searchParams.set("utm_source", "meta");
+    if (!url.searchParams.has("utm_medium")) url.searchParams.set("utm_medium", "paid");
+    return NextResponse.redirect(url, 302);
+  }
+
+  if (!MOBILE_AT_ROOT) return NextResponse.next();
 
   // ?view=mobile / ?view=desktop switches design; ?view=auto goes back to detection.
   const view = searchParams.get("view");
@@ -56,5 +76,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/services/:path*", "/privacy", "/terms", "/refund", "/reviews/:path*", "/progress", "/progress/:path*"],
+  matcher: ["/", "/book", "/services/:path*", "/privacy", "/terms", "/refund", "/reviews/:path*", "/progress", "/progress/:path*"],
 };
