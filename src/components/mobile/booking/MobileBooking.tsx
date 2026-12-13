@@ -108,6 +108,41 @@ function ErrorNote({ children }: { children: React.ReactNode }) {
   );
 }
 
+function WhatsAppHelp({ message, step }: { message: string; step: number }) {
+  const link = whatsappLink(message);
+  if (!link) return null;
+  const onClick = () => {
+    trackEvent("whatsapp_click", { step: step + 1 });
+    try {
+      (window as any).fbq?.("trackCustom", "WhatsAppClick", { step: step + 1 });
+    } catch {}
+    try {
+      const sid = sessionStorage.getItem("astro_sid") || "nosession";
+      const body = JSON.stringify({ sessionId: sid, path: `/book/whatsapp-step-${step + 1}`, seconds: 0, fromAd: sessionStorage.getItem("astro_from_ad") === "1", referrer: "" });
+      navigator.sendBeacon?.("/api/engagement", body);
+    } catch {}
+  };
+  return (
+    <a
+      href={link}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={onClick}
+      className="m-glass"
+      style={{ borderRadius: 22, padding: "14px 16px", display: "flex", alignItems: "center", gap: 12, color: "#fff", textDecoration: "none" }}
+    >
+      <span style={{ width: 40, height: 40, borderRadius: 20, flexShrink: 0, background: "#25D366", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <MessageCircle size={20} color="#fff" aria-hidden="true" />
+      </span>
+      <span className="m-stack" style={{ flex: 1, gap: 2 }}>
+        <span style={{ fontSize: 15, fontWeight: 800 }}>Have a question? Ask on WhatsApp</span>
+        <span style={{ fontSize: 12, color: "#EBD9E6" }}>Timings, family joining, language. We usually reply within a few hours.</span>
+      </span>
+      <ChevronRight size={18} aria-hidden="true" />
+    </a>
+  );
+}
+
 /* ---------- main flow ---------- */
 
 export default function MobileBooking() {
@@ -285,6 +320,12 @@ export default function MobileBooking() {
     });
 
   const copy = PACKAGE_COPY[pkg.id] || { title: pkg.title, desc: pkg.description };
+  const helpMessage =
+    step === 0
+      ? "Hi, I have a question before booking a consultation."
+      : selectedSlot
+        ? `Hi, I'm booking the ${PACKAGE_COPY[pkg.id]?.title || pkg.title} for ${fmtDayShort(selectedSlot.startTime, tz)} ${fmtTime(selectedSlot.startTime, tz)} (${tzPlace(tz)}) and have a question.`
+        : `Hi, I'm looking at the ${PACKAGE_COPY[pkg.id]?.title || pkg.title} and have a question about timings.`;
   const wa = whatsappLink();
   const err = (k: string) => (fieldErrors[k] ? <span className="m-error">{fieldErrors[k]}</span> : null);
 
@@ -646,6 +687,8 @@ export default function MobileBooking() {
             </p>
           </>
         )}
+
+        {step < 4 && <WhatsAppHelp message={helpMessage} step={step} />}
 
         {/* STEP 4 — confirmed */}
         {step === 4 && selectedSlot && (
