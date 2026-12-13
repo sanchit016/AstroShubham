@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, Check, Lock, RefreshCw, ShieldCheck, Calendar, ArrowRight, Clock, MessageCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, Check, Lock, RefreshCw, ShieldCheck, Calendar, ArrowRight, Clock, MessageCircle, Plus } from "lucide-react";
 import {
   PACKAGES,
   getPackage,
@@ -108,6 +108,71 @@ function ErrorNote({ children }: { children: React.ReactNode }) {
   );
 }
 
+const BOOKING_FAQS = [
+  {
+    q: "What happens after I pay?",
+    a: "You get a confirmation email straight away with your Google Meet link and a calendar invite. At your booked time, join from your phone or laptop.",
+  },
+  {
+    q: "Are these times in my time zone?",
+    a: "Yes. Every slot is shown in your own local time, so there's no converting from Indian time.",
+  },
+  {
+    q: "Why do you need my birth date, time and place?",
+    a: "Your kundli is calculated from them. The exact time and place decide your ascendant and house positions, which is what makes the reading personal to you.",
+  },
+  {
+    q: "What if I don't know my exact birth time?",
+    a: "That's fine. Tick “I don't know my exact birth time” and give an approximate time if you have one. Shubham ji will work with what's available.",
+  },
+  {
+    q: "Can my family join the call, or can I book for someone else?",
+    a: "Yes to both. Share the Meet link with anyone who should be there, as parents often join for kundli matching. You can also book for a son, daughter, parent or prospective match using their birth details.",
+  },
+  {
+    q: "Can I reschedule or cancel?",
+    a: `Reschedule free up to 24 hours before your session, or cancel 24+ hours before for a full refund. Just reply to your confirmation email or write to ${CONTACT_EMAIL}.`,
+  },
+  {
+    q: "Is my payment safe?",
+    a: "Payments go through PayPal (USD/CAD) or Razorpay (India). Your card details are entered with them, never stored on our site.",
+  },
+];
+
+function logBookingEvent(path: string) {
+  try {
+    const sid = sessionStorage.getItem("astro_sid") || "nosession";
+    const body = JSON.stringify({ sessionId: sid, path, seconds: 0, fromAd: sessionStorage.getItem("astro_from_ad") === "1", referrer: "" });
+    navigator.sendBeacon?.("/api/engagement", body);
+  } catch {}
+}
+
+function BookingFAQ({ step }: { step: number }) {
+  return (
+    <section className="m-stack" style={{ gap: 10 }} aria-labelledby="book-faq-h">
+      <h2 id="book-faq-h" style={{ margin: "4px 4px 2px", fontSize: 18, fontWeight: 800 }}>Common questions</h2>
+      {BOOKING_FAQS.map((f, i) => (
+        <details
+          key={f.q}
+          className="m-glass m-faq"
+          style={{ borderRadius: 20 }}
+          onToggle={(e) => {
+            if (!(e.currentTarget as HTMLDetailsElement).open) return;
+            trackEvent("faq_open", { question: f.q, step: step + 1 });
+            logBookingEvent(`/book/faq-${i + 1}`);
+          }}
+        >
+          <summary style={{ minHeight: 54, padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, fontSize: 14, fontWeight: 700, lineHeight: 1.4 }}>
+            {f.q}
+            <Plus className="m-faq-plus" size={16} strokeWidth={2.4} aria-hidden="true" />
+          </summary>
+          <p style={{ margin: 0, padding: "0 16px 16px", fontSize: 14, lineHeight: 1.6, color: "#F6E6F2" }}>{f.a}</p>
+        </details>
+      ))}
+    </section>
+  );
+}
+
 function WhatsAppHelp({ message, step }: { message: string; step: number }) {
   const link = whatsappLink(message);
   if (!link) return null;
@@ -116,11 +181,7 @@ function WhatsAppHelp({ message, step }: { message: string; step: number }) {
     try {
       (window as any).fbq?.("trackCustom", "WhatsAppClick", { step: step + 1 });
     } catch {}
-    try {
-      const sid = sessionStorage.getItem("astro_sid") || "nosession";
-      const body = JSON.stringify({ sessionId: sid, path: `/book/whatsapp-step-${step + 1}`, seconds: 0, fromAd: sessionStorage.getItem("astro_from_ad") === "1", referrer: "" });
-      navigator.sendBeacon?.("/api/engagement", body);
-    } catch {}
+    logBookingEvent(`/book/whatsapp-step-${step + 1}`);
   };
   return (
     <a
@@ -688,6 +749,7 @@ export default function MobileBooking() {
           </>
         )}
 
+        {step < 4 && <BookingFAQ step={step} />}
         {step < 4 && <WhatsAppHelp message={helpMessage} step={step} />}
 
         {/* STEP 4 — confirmed */}
