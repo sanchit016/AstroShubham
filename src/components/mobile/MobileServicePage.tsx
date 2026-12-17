@@ -3,6 +3,7 @@ import { ArrowRight, Check, Plus } from "lucide-react";
 import type { ServiceContent } from "@/content/mobilePages";
 import MobilePageBar from "./MobilePageBar";
 import MobileFooter from "./MobileFooter";
+import ServiceOffer from "./ServiceOffer";
 import { mPath } from "./contact";
 
 const OTHER_SERVICES: { slug: ServiceContent["slug"]; label: string }[] = [
@@ -23,7 +24,12 @@ export default function MobileServicePage({ c }: { c: ServiceContent }) {
         <MobilePageBar label={c.accent} />
 
         {/* Hero */}
-        <section className="m-stack" style={{ padding: "44px 8px 36px", gap: 18 }}>
+        <section className="m-stack" style={{ padding: c.heroImage ? "16px 8px 36px" : "44px 8px 36px", gap: 18 }}>
+          {c.heroImage && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={c.heroImage.src} alt={c.heroImage.alt} width={720} height={540} fetchPriority="high"
+              style={{ width: "100%", height: "auto", borderRadius: 24, display: "block", boxShadow: "0 12px 40px rgba(0,0,0,.3)" }} />
+          )}
           <span className="m-glass" style={{ alignSelf: "flex-start", padding: "8px 14px", borderRadius: 16, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase" }}>
             {c.eyebrow}
           </span>
@@ -36,9 +42,8 @@ export default function MobileServicePage({ c }: { c: ServiceContent }) {
               <span key={t} className="m-glass" style={{ padding: "8px 12px", borderRadius: 14, fontSize: 13, fontWeight: 700 }}>{t}</span>
             ))}
           </div>
-          <Link href={book} className="m-btn" style={{ marginTop: 6 }}>
-            {c.bookLabel} <ArrowRight size={18} aria-hidden="true" />
-          </Link>
+          <ServiceOffer slug={c.slug} pkg={c.pkg} bookHref={book} bookLabel={c.bookLabel}
+            whatsappText={c.whatsappText || `Hi, I have a question about ${c.accent.toLowerCase()} before booking.`} />
         </section>
 
         {/* Pillars */}

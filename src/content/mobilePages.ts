@@ -12,6 +12,8 @@ export interface ServiceContent {
   intro: string;
   chips: string[];
   bookLabel: string;
+  heroImage?: { src: string; alt: string };
+  whatsappText?: string;
   pillarsEyebrow: string;
   pillarsTitle: string;
   pillarsSub: string;
@@ -36,9 +38,11 @@ export const SERVICES: Record<ServiceContent["slug"], ServiceContent> = {
     title: "Online Kundli Matching &",
     accent: "Gun Milan Consultation",
     intro:
-      "Beyond automated computer scores. Connect 1-on-1 with Shubham Chhabra on Google Meet for deep double-chart analysis, 36 Ashtakoot points, Manglik Dosha evaluation, and practical remedies for lasting marital harmony.",
-    chips: ["60-min private video call", "USA, Canada & India time zones", "100% confidential charts"],
-    bookLabel: "Book couple match session",
+      "Planning a wedding in the family? Shubham ji checks both kundlis properly: all 36 gunas, Manglik dosha and its cancellations, plus simple Lal Kitab remedies if anything needs care. Parents are welcome on the call.",
+    chips: ["Gun Milan + Manglik check", "Real dosha cancellations", "100% confidential"],
+    bookLabel: "Book couple match",
+    heroImage: { src: "/media/kundli-hero.jpg", alt: "A bride, groom and their families under a marigold arch with diyas" },
+    whatsappText: "Hi, I'd like to know more about kundli matching before booking.",
     pillarsEyebrow: "Compatibility breakdown",
     pillarsTitle: "The 8 pillars of Ashtakoot Milan (36 Gunas)",
     pillarsSub: "How Vedic astrology evaluates the 8 distinct dimensions of compatibility between prospective life partners.",
