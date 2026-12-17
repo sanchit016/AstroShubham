@@ -1,7 +1,6 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { setGlobalCurrency } from "@/lib/useCurrency";
 import type { CurrencyCode } from "@/lib/pricing";
 
 // Where the visitor is joining from. Chosen once (location access, a city, or a time zone)
@@ -166,7 +165,6 @@ export function savePlace(place: Place) {
   } catch {
     /* storage unavailable: the choice lasts for this page only */
   }
-  setGlobalCurrency(place.currency);
   window.dispatchEvent(new Event(EVENT));
 }
 

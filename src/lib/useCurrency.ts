@@ -14,35 +14,26 @@ function deviceLooksIndian(): boolean {
   }
 }
 
-// Detects a visitor's currency from browser signals: India -> INR, Canada -> CAD, else USD.
+// Storage key for a currency the visitor picked themselves. (Renamed from "astro_currency"
+// so choices made automatically by older versions of the site no longer apply.)
+const CURRENCY_KEY = "astro_currency_v2";
+
+// Everyone sees USD until they pick another currency.
 export function detectCurrency(): CurrencyCode {
   if (typeof window === "undefined") return "USD";
   try {
-    const saved = localStorage.getItem("astro_currency") as CurrencyCode;
-    if (saved && (saved === "INR" || saved === "USD" || saved === "CAD")) {
-      return saved;
-    }
-
-    const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const locale = navigator.language || "";
-
-    if (deviceLooksIndian()) return "INR";
-
-    const looksCanadian =
-      /-ca$/i.test(locale) ||
-      /^America\/(Toronto|Vancouver|Montreal|Edmonton|Winnipeg|Halifax|Ottawa)$/.test(detectedTz);
-    if (looksCanadian) return "CAD";
-
-    return "USD";
+    const saved = localStorage.getItem(CURRENCY_KEY) as CurrencyCode;
+    if (saved === "INR" || saved === "USD" || saved === "CAD") return saved;
   } catch {
-    return "USD";
+    /* storage unavailable */
   }
+  return "USD";
 }
 
 export function setGlobalCurrency(newCurrency: CurrencyCode) {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem("astro_currency", newCurrency);
+    localStorage.setItem(CURRENCY_KEY, newCurrency);
     window.dispatchEvent(new CustomEvent("currency-change", { detail: newCurrency }));
   } catch (e) {
     console.error("Failed to save currency preference:", e);
@@ -93,7 +84,6 @@ export function useIndiaPricing(): boolean {
 // currency for a given visitor with real-time switching.
 export function useCurrency(): CurrencyCode {
   const [currency, setCurrency] = useState<CurrencyCode>("USD");
-  const country = useVisitorCountry();
   const indiaAllowed = useIndiaPricing();
 
   useEffect(() => {
@@ -111,7 +101,7 @@ export function useCurrency(): CurrencyCode {
   }, []);
 
   // Never show rupee prices outside India.
-  if (currency === "INR" && !indiaAllowed) return country === "CA" ? "CAD" : "USD";
+  if (currency === "INR" && !indiaAllowed) return "USD";
   return currency;
 }
 

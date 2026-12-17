@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { CURRENCY_SYMBOLS, getPackage, type CurrencyCode } from "@/lib/pricing";
-import { useCurrency } from "@/lib/useCurrency";
+import { setGlobalCurrency, useCurrency, useCurrencyOptions } from "@/lib/useCurrency";
 import { trackEvent } from "@/lib/analytics";
 import { whatsappLink } from "./contact";
 
@@ -33,6 +33,7 @@ export default function ServiceOffer({ slug, pkg, bookHref, bookLabel, whatsappT
 }) {
   const p = getPackage(pkg);
   const cur: CurrencyCode = useCurrency();
+  const options = useCurrencyOptions();
   const [showBar, setShowBar] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -66,7 +67,19 @@ export default function ServiceOffer({ slug, pkg, bookHref, bookLabel, whatsappT
             <span style={{ fontSize: 13, fontWeight: 700, color: "#EBD9E6" }}>{p.durationMinutes}-min Google Meet</span>
             <span style={{ fontSize: 13, color: "#EBD9E6" }}>Your time zone · family can join</span>
           </div>
-          <span style={{ fontFamily: "var(--m-serif)", fontSize: 30, fontWeight: 600, color: "#FFD58C", lineHeight: 1 }}>{price}</span>
+          <div className="m-stack" style={{ gap: 8, alignItems: "flex-end" }}>
+            <span style={{ fontFamily: "var(--m-serif)", fontSize: 30, fontWeight: 600, color: "#FFD58C", lineHeight: 1 }}>{price}</span>
+            <div role="radiogroup" aria-label="Currency" style={{ display: "flex", gap: 4, padding: 3, borderRadius: 12, background: "rgba(255,255,255,.12)" }}>
+              {options.map((c) => (
+                <button key={c} type="button" role="radio" aria-checked={c === cur}
+                  onClick={() => { setGlobalCurrency(c); trackEvent("currency_change", { currency: c, where: slug }); }}
+                  style={{ minWidth: 44, minHeight: 32, padding: "4px 8px", border: 0, borderRadius: 9, fontSize: 12, fontWeight: 800, cursor: "pointer",
+                    background: c === cur ? "#FFD58C" : "transparent", color: c === cur ? "#3A1838" : "#fff" }}>
+                  {c}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
         <Link href={bookHref} className="m-btn" onClick={() => onBook("hero")}>
           {bookLabel} <ArrowRight size={18} aria-hidden="true" />
