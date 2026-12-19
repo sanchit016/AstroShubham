@@ -71,10 +71,21 @@ export default function ScrollTracker() {
     // 1. Save the visit right away, even if they leave in two seconds.
     send({ ...base(), event: "view" });
 
+    // Some in-app browsers (Facebook, Instagram) scroll the page body instead of the window,
+    // so window.scrollY can stay 0. Take the largest reading from the window, the page's
+    // scrolling element and the body.
     const measure = () => {
+      const view = window.innerHeight;
+      const readings = [document.scrollingElement, document.documentElement, document.body]
+        .filter((el): el is Element => !!el)
+        .map((el) => {
+          const scrollable = el.scrollHeight - el.clientHeight;
+          return scrollable > 0 ? el.scrollTop / scrollable : 0;
+        });
       const doc = document.documentElement;
-      const scrollable = doc.scrollHeight - window.innerHeight;
-      const pct = scrollable <= 0 ? 100 : Math.round((window.scrollY / scrollable) * 100);
+      const winScrollable = doc.scrollHeight - view;
+      readings.push(winScrollable > 0 ? window.scrollY / winScrollable : 0);
+      const pct = Math.round(Math.max(...readings) * 100);
       depth = Math.max(depth, Math.min(100, pct));
     };
 
@@ -99,11 +110,41 @@ export default function ScrollTracker() {
     const onLeave = () => { measure(); send({ ...base(), event: "leave" }); };
     const onVisibility = () => { if (document.visibilityState === "hidden") onLeave(); };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
+    // Capture scroll events from any element, not only the window.
+    document.addEventListener("scroll", onScroll, { passive: true, capture: true });
+
+    // Backup that doesn't depend on scroll events at all: markers placed at 25/50/75/100%
+    // of the page report when they come into view.
+    const markers: HTMLElement[] = [];
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const at = Number((e.target as HTMLElement).dataset.depth) || 0;
+          if (at > depth) { depth = at; onScroll(); }
+          io?.unobserve(e.target);
+        }
+      });
+      const prev = getComputedStyle(document.body).position;
+      if (prev === "static") document.body.style.position = "relative";
+      for (const at of [25, 50, 75, 100]) {
+        const m = document.createElement("div");
+        m.setAttribute("aria-hidden", "true");
+        m.dataset.depth = String(at);
+        m.style.cssText = `position:absolute;left:0;width:1px;height:1px;pointer-events:none;top:calc(${at}% - 2px)`;
+        document.body.appendChild(m);
+        markers.push(m);
+        io.observe(m);
+      }
+    }
+
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", onLeave);
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("scroll", onScroll, { capture: true });
+      io?.disconnect();
+      markers.forEach((m) => m.remove());
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onLeave);
       onLeave(); // moving to another page inside the site
