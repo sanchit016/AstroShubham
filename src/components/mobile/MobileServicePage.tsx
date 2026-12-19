@@ -28,7 +28,7 @@ export default function MobileServicePage({ c }: { c: ServiceContent }) {
           {c.heroImage && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={c.heroImage.src} alt={c.heroImage.alt} width={720} height={540} fetchPriority="high"
-              style={{ width: "100%", height: "auto", borderRadius: 24, display: "block", boxShadow: "0 12px 40px rgba(0,0,0,.3)" }} />
+              style={{ width: "100%", height: "auto", maxHeight: "34vh", objectFit: "cover", borderRadius: 24, display: "block", boxShadow: "0 12px 40px rgba(0,0,0,.3)" }} />
           )}
           <span className="m-glass" style={{ alignSelf: "flex-start", padding: "8px 14px", borderRadius: 16, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase" }}>
             {c.eyebrow}
