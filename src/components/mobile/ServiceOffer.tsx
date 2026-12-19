@@ -24,7 +24,8 @@ function fbqCustom(name: string, params: Record<string, unknown>) {
   } catch {}
 }
 
-/** Price + booking + WhatsApp block for a service page, with a sticky book bar once it scrolls away. */
+/** Price + booking + WhatsApp block for a service page, with a sticky book bar whenever the block is off screen
+ *  (before it, on a phone's first screen, and after scrolling past it). */
 export default function ServiceOffer({ slug, pkg, bookHref, bookLabel, whatsappText }: {
   slug: string;
   pkg: string;
@@ -41,7 +42,7 @@ export default function ServiceOffer({ slug, pkg, bookHref, bookLabel, whatsappT
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting), { threshold: 0 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
