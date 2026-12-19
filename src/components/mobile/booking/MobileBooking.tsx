@@ -17,6 +17,7 @@ import { useCurrency, useIndiaPricing } from "@/lib/useCurrency";
 import type { CurrencyCode } from "@/lib/pricing";
 import { openPlacePicker } from "../place";
 import { trackEvent } from "@/lib/analytics";
+import { sessionId } from "@/components/ScrollTracker";
 import {
   useSlots,
   useVisitorTimeZone,
@@ -141,8 +142,8 @@ const BOOKING_FAQS = [
 
 function logBookingEvent(path: string) {
   try {
-    const sid = sessionStorage.getItem("astro_sid") || "nosession";
-    const body = JSON.stringify({ sessionId: sid, path, seconds: 0, fromAd: sessionStorage.getItem("astro_from_ad") === "1", referrer: "" });
+    const sid = sessionId();
+    const body = JSON.stringify({ sessionId: sid, path, event: "click", seconds: 0, fromAd: sessionStorage.getItem("astro_from_ad") === "1", referrer: "" });
     navigator.sendBeacon?.("/api/engagement", body);
   } catch {}
 }
